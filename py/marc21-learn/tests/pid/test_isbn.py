@@ -8,6 +8,7 @@ from marc21_learn.pid import (
     isbn_findall,
     isbn_from_doi,
     isbn_from_urn,
+    isbn_hyphenate,
     isbn_truncate,
     isbn_validate,
 )
@@ -278,3 +279,47 @@ def test_isbn_from_urn() -> None:
         match=r"The value 'foo:isbn:9781234599990' is not a URN \(missing 'urn:' prefix\).",
     ):
         isbn_from_urn("foo:isbn:9781234599990", strict=True)
+
+
+def test_isbn_hyphenate() -> None:
+    """Tests the `isbn_hyphenate` function."""
+    assert isbn_hyphenate("9783406838736") == "978-3-406-83873-6"
+    assert isbn_hyphenate("978-3-406-83873-6") == "978-3-406-83873-6"
+    assert (
+        isbn_hyphenate("9783406838736", version="ISBN-13")
+        == "978-3-406-83873-6"
+    )
+    assert (
+        isbn_hyphenate("9783406838736", version="ISBN-10") == "3-406-83873-1"
+    )
+
+    assert isbn_hyphenate("3406838731") == "3-406-83873-1"
+    assert isbn_hyphenate("3-406-83873-1") == "3-406-83873-1"
+    assert (
+        isbn_hyphenate("3-406-83873-1", version="ISBN-10") == "3-406-83873-1"
+    )
+    assert (
+        isbn_hyphenate("3-406-83873-1", version="ISBN-13")
+        == "978-3-406-83873-6"
+    )
+
+    assert isbn_hyphenate("3-406-83873-2") is None
+    assert isbn_hyphenate("978340683873X") is None
+
+    with pytest.raises(
+        ValueError,
+        match=r"The value '3-406-83873-2' is not a valid ISBN.",
+    ):
+        isbn_hyphenate("3-406-83873-2", strict=True)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The ISBN-13 '9790230671187' could not be converted into an ISBN-10.",
+    ):
+        assert isbn_hyphenate("9790230671187", version="ISBN-10", strict=True)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The ISBN '9790230671187' could not be hyphenated \(invalid range\).",
+    ):
+        assert isbn_hyphenate("9790230671187", strict=True)

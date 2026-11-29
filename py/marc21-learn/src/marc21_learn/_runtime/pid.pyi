@@ -21,6 +21,12 @@ def isbn_from_urn(
     hyphenate: bool = True,
     strict: bool = False,
 ) -> str | None: ...
+def isbn_hyphenate(
+    value: str,
+    *,
+    version: IsbnVersion | None = None,
+    strict: bool = False,
+) -> str | None: ...
 def isbn_validate(
     value: str,
     *,
