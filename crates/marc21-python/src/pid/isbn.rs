@@ -163,6 +163,10 @@ pub fn isbn_validate(value: &str, version: Option<Version>) -> bool {
 /// ValueError
 ///     If the given ISBN is invalid.
 ///
+/// See Also
+/// --------
+/// isbn_hyphenate : Returns the ISBN in hyphenated form.
+///
 /// Examples
 /// --------
 /// >>> from marc21_learn.pid import isbn_canonicalize
@@ -198,6 +202,97 @@ pub fn isbn_canonicalize(
     };
 
     Ok(Some(result))
+}
+
+/// Returns the ISBN in hyphenated form.
+///
+/// This function returns the ISBN in hyphenated form. By default, the
+/// version (ISBN-13, ISBN-10) of the given ISBN is not changed.
+///
+/// .. versionadded:: 0.4.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// value : str
+///     The value to be checked.
+///
+/// version : {'ISBN-13', 'ISBN-10'}
+///     If a version is specified, the provided ISBN is converted to the
+///     corresponding version.
+///
+/// strict : bool, default=False
+///     If set, a ``ValueError`` is raised if an invalid ISBN is passed,
+///     otherwise ``None`` is returned.
+///
+/// Returns
+/// -------
+/// str
+///     Returns the given ISBN in hyphenated form.
+///
+/// Raises
+/// ------
+/// ValueError
+///     If any of the following conditions occur:
+///
+///     * hyphenation fails due to invalid ISBN range
+///     * conversion from ISBN-13 to ISBN-10 fails
+///     * `version` is invalid
+///
+/// See Also
+/// --------
+/// isbn_canonicalize : Converts a ISBN into a unique, uniform format.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import isbn_hyphenate
+/// >>>
+/// >>> isbn_hyphenate("9783100318152")
+/// '978-3-10-031815-2'
+/// >>> isbn_hyphenate("3-10-031815-3")
+/// '3-10-031815-3'
+#[pyfunction]
+#[pyo3(signature = (value, *, version = None, strict = false))]
+pub fn isbn_hyphenate(
+    value: &str,
+    version: Option<Version>,
+    strict: bool,
+) -> PyResult<Option<String>> {
+    let isbn: Isbn = match Isbn::from_str(value) {
+        Ok(Isbn::_13(isbn13)) if version == Some(Version::Isbn10) => {
+            if let Ok(isbn10) = Isbn10::try_from(isbn13) {
+                isbn10.into()
+            } else {
+                return Err(PyValueError::new_err(format!(
+                    "The ISBN-13 '{isbn13}' could not be converted into an ISBN-10."
+                )));
+            }
+        }
+        Ok(Isbn::_10(isbn)) if version == Some(Version::Isbn13) => {
+            Isbn13::from(isbn).into()
+        }
+        Ok(isbn13) => isbn13,
+        Err(_) if !strict => return Ok(None),
+        Err(_) => {
+            return Err(PyValueError::new_err(format!(
+                "The value '{value}' is not a valid ISBN."
+            )));
+        }
+    };
+
+    let hyphenated = isbn
+        .hyphenate()
+        .map_err(|_| {
+            PyValueError::new_err(format!(
+                "The ISBN '{isbn}' could not be hyphenated (invalid range).",
+            ))
+        })?
+        .to_string();
+
+    Ok(Some(hyphenated))
 }
 
 fn isbn_re() -> &'static Regex {

@@ -27,6 +27,7 @@ International Standard Book Number (ISBN)
 	isbn_findall
 	isbn_from_doi
 	isbn_from_urn
+	isbn_hyphenate
 	isbn_truncate
 	isbn_validate
 
