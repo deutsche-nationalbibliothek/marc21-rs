@@ -1,6 +1,40 @@
 """Test  functions."""
 
-from marc21_learn.pid import issn_validate
+import pytest
+
+from marc21_learn.pid import issn_from_urn, issn_validate
+
+
+def test_issn_from_urn() -> None:
+    """Tests the `issn_from_urn` function."""
+    assert issn_from_urn("urn:issn:2191-4664") == "2191-4664"
+    assert issn_from_urn("urn:issn:0720-6763") == "0720-6763"
+
+    # prefix and namespace is case-insensitive
+    assert issn_from_urn("URN:ISSN:2191-4664") == "2191-4664"
+    assert issn_from_urn("URN:ISSN:0720-6763") == "0720-6763"
+
+    # strict
+    assert issn_from_urn("urn:issn:2191-466X") is None
+    assert issn_from_urn("urn:issn:0720-6760", strict=False) is None
+
+    with pytest.raises(
+        ValueError,
+        match=r"The extracted value '0720-676X' is not a valid ISSN.",
+    ):
+        issn_from_urn("urn:issn:0720-676X", strict=True)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The urn 'urn:foo:0720-6763' is not associated with the 'issn' namespace.",
+    ):
+        issn_from_urn("urn:foo:0720-6763", strict=True)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The value 'foo:issn:0720-6763' is not a URN \(missing 'urn:' prefix\).",
+    ):
+        issn_from_urn("foo:issn:0720-6763", strict=True)
 
 
 def test_issn_validate() -> None:
