@@ -5,7 +5,13 @@ import re
 import pytest
 
 from marc21_learn import Match
-from marc21_learn.pid import issn_find, issn_from_urn, issn_re, issn_validate
+from marc21_learn.pid import (
+    issn_find,
+    issn_findall,
+    issn_from_urn,
+    issn_re,
+    issn_validate,
+)
 
 
 def test_issn_find() -> None:
@@ -28,6 +34,28 @@ def test_issn_find() -> None:
     assert str(issn_find("2191\u20104664")) == "2191-4664"
     assert str(issn_find("2191\u20114664")) == "2191-4664"
     assert str(issn_find("2191\u20144664")) == "2191-4664"
+
+
+def test_issn_findall() -> None:
+    """Test the `issn_findall` function."""
+    haystack = "eISSN 2191-4664 ISSN 0720-6763"
+    matches = issn_findall(haystack)
+    assert len(matches) == 2
+
+    assert str(matches[0]) == "2191-4664"
+    assert matches[0].value == "2191-4664"
+    assert matches[0].start == 6
+    assert matches[0].end == 15
+
+    assert str(matches[1]) == "0720-6763"
+    assert matches[1].value == "0720-6763"
+    assert matches[1].start == 21
+    assert matches[1].end == 30
+
+    assert str(issn_find("2191-466X", validate=False)) == "2191-466X"
+    assert not issn_find("2191-466X", validate=True)
+
+    assert not issn_find("foobar")
 
 
 def test_issn_from_urn() -> None:

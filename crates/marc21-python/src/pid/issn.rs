@@ -69,12 +69,12 @@ pub fn issn_validate(value: &str) -> bool {
 ///
 /// The underlying regular expressions accepts the following separators:
 ///
-/// * SPACE (U+0020)
-/// * HYPHEN-MINUS (U+002D)
-/// * SOFT HYPHEN (U+00AD)
-/// * HYPHEN (U+2010)
-/// * NON-BREAKING HYPHEN (U+2011)
-/// * EM DASH (U+2014)
+/// * `U+0020` SPACE
+/// * `U+002D` HYPHEN-MINUS
+/// * `U+00AD` SOFT HYPHEN
+/// * `U+2010` HYPHEN
+/// * `U+2011` NON-BREAKING HYPHEN
+/// * `U+2014` EM DASH
 ///
 /// If a match is found, the ISSN with a hyphen (HYPHEN-MINUS U+002D) is
 /// returned as the value, in accordance with the standard.
@@ -98,6 +98,10 @@ pub fn issn_validate(value: &str) -> bool {
 /// -------
 /// Match | None
 ///     The first match, if any.
+///
+/// See Also
+/// --------
+/// issn_findall : Find all non-overlapping ISSNs in the given haystack.
 ///
 /// Examples
 /// --------
@@ -127,16 +131,14 @@ pub fn issn_find(
         let group1 = caps.get(1).unwrap();
         let group3 = caps.get(3).unwrap();
 
-        let value = format!("{}-{}", group1.as_str(), group3.as_str());
-
         let r#match = PyMatch {
+            value: format!("{}-{}", group1.as_str(), group3.as_str()),
             start: group1.start(),
             end: group3.end(),
-            value: value.clone(),
         };
 
         if validate {
-            if Issn::new(&value).is_ok() {
+            if Issn::new(&r#match.value).is_ok() {
                 return Ok(Some(r#match));
             }
         } else {
@@ -145,6 +147,92 @@ pub fn issn_find(
     }
 
     Ok(None)
+}
+
+/// Find all non-overlapping ISSNs in the given haystack.
+///
+/// This function searches for all non-averlapping ISSNs in the given
+/// haystack. By default, all ISSNs are validated (check digit
+/// verification); if invalid ISSNs are to be included as well, the
+/// ``validate`` flag must be set to ``False``.
+///
+/// The underlying regular expressions accepts the following separators:
+///
+/// * `U+0020` SPACE
+/// * `U+002D` HYPHEN-MINUS
+/// * `U+00AD` SOFT HYPHEN
+/// * `U+2010` HYPHEN
+/// * `U+2011` NON-BREAKING HYPHEN
+/// * `U+2014` EM DASH
+///
+/// If a match is found, the ISSN with a hyphen (HYPHEN-MINUS U+002D) is
+/// returned as the value, in accordance with the standard.
+///
+/// .. versionadded:: 0.4.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// haystack : str
+///     The string to be searched.
+///
+/// validate : bool, default=True
+///     If set, the value found is verified to ensure that it is a
+///     formally valid ISSN.
+///
+/// Returns
+/// -------
+/// list[Match]
+///     The list of all matches.
+///
+/// See Also
+/// --------
+/// issn_find : Find the first ISSN in the given haystack.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import issn_findall
+/// >>>
+/// >>> haystack = "eISSN 2191-4664 ISSN 0720-6763"
+/// >>> result = issn_findall(haystack)
+/// >>> assert len(result) == 2
+/// >>> result[0]
+/// Match(value: '2191-4664', start: 6, end: 15)
+/// >>> result[1]
+/// Match(value: '0720-6763', start: 21, end: 30)
+#[pyfunction]
+#[pyo3(signature = (haystack, *, validate = true))]
+pub fn issn_findall(
+    haystack: &str,
+    validate: bool,
+) -> PyResult<Vec<PyMatch>> {
+    let mut result = vec![];
+
+    for caps in issn_re().captures_iter(haystack) {
+        debug_assert_eq!(caps.len(), 4);
+
+        let group1 = caps.get(1).unwrap();
+        let group3 = caps.get(3).unwrap();
+
+        let r#match = PyMatch {
+            value: format!("{}-{}", group1.as_str(), group3.as_str()),
+            start: group1.start(),
+            end: group3.end(),
+        };
+
+        if validate {
+            if Issn::new(&r#match.value).is_ok() {
+                result.push(r#match);
+            }
+        } else {
+            result.push(r#match);
+        }
+    }
+
+    Ok(result)
 }
 
 /// Parses an ISSN from a URN.
