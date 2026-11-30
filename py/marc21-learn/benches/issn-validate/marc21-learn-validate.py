@@ -2,7 +2,6 @@
 
 """Benchmark ISSN validation with `marc21-learn`."""
 
-import csv
 import sys
 from argparse import ArgumentParser
 from pathlib import Path
@@ -17,11 +16,10 @@ def main() -> None:
     args = parser.parse_args()
     count = 0
 
-    with args.input.open(newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            if not issn_validate(row["issn"]):
-                print(row["issn"], file=sys.stderr)
+    with args.input.open("rt") as f:
+        for line in f:
+            if not issn_validate(line.rstrip()):
+                print(line.rstrip(), file=sys.stderr)
                 count += 1
 
     print(count)

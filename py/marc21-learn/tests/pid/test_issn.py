@@ -1,8 +1,10 @@
 """Test  functions."""
 
+import re
+
 import pytest
 
-from marc21_learn.pid import issn_from_urn, issn_validate
+from marc21_learn.pid import issn_from_urn, issn_re, issn_validate
 
 
 def test_issn_from_urn() -> None:
@@ -62,3 +64,21 @@ def test_issn_validate() -> None:
     # invalid size
     assert not issn_validate("2194-886")
     assert not issn_validate("")
+
+
+def test_issn_re() -> None:
+    """Test the `issn_re` function."""
+    assert issn_re().fullmatch("2194-8860")
+    assert issn_re().search("2194-8860")
+
+    assert issn_re(flags=re.IGNORECASE).fullmatch("1050-124x")
+    assert not issn_re().fullmatch("1050-124x")
+
+    assert not issn_re().fullmatch("ISSN 2194-8860")
+    assert issn_re().search("ISSN 2194-8860")
+
+    match = issn_re().search("ISSN 2194-8860")
+    assert match.span() == (5, 14)
+    assert match.group("issn") == "2194-8860"
+    assert match.group("left") == "2194"
+    assert match.group("right") == "8860"

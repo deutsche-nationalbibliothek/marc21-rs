@@ -39,5 +39,5 @@ International Standard Serial Number (ISSN)
 	:toctree: api/
 
 	issn_from_urn
+	issn_re
 	issn_validate
-
