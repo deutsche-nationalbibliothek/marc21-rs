@@ -61,7 +61,7 @@ the authentication code (field `042`_) of the record.
 	└────────────┴──────┴──────┘
 
 The number of records can be limited in advance by specifying
-a :ref:`predicate <ref-predicates>`. The following code generates a table that
+a :ref:`predicate <ref-selection>`. The following code generates a table that
 contains only authority records (``ldr.type == "z"``) with the authentication
 code ``gnd1`` and the entity type ``saf`` (provided that the source in
 subfield ``2`` is set to ``gndspec``).
