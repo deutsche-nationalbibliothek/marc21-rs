@@ -2,6 +2,7 @@
 
 import pytest
 
+from marc21_learn import Match
 from marc21_learn.pid import (
     isbn_canonicalize,
     isbn_find,
@@ -67,47 +68,56 @@ def test_isbn_canonicalize() -> None:
 def test_isbn_find() -> None:
     """Tests the `isbn_find` function."""
     match = isbn_find("978-1-4493-1943-4")
+    assert isinstance(match, Match)
     assert match.value == "978-1-4493-1943-4"
     assert match.start == 0
     assert match.end == 17
 
     match = isbn_find("9781449319434")
+    assert isinstance(match, Match)
     assert match.value == "9781449319434"
     assert match.start == 0
     assert match.end == 13
 
     match = isbn_find("978 1 4493 1943 4")
+    assert isinstance(match, Match)
     assert match.value == "978 1 4493 1943 4"
     assert match.start == 0
     assert match.end == 17
 
     match = isbn_find("1-4493-1943-2")
+    assert isinstance(match, Match)
     assert match.value == "1-4493-1943-2"
     assert match.start == 0
     assert match.end == 13
 
     match = isbn_find("1 4493 1943 2")
+    assert isinstance(match, Match)
     assert match.value == "1 4493 1943 2"
     assert match.start == 0
     assert match.end == 13
 
     match = isbn_find("1449319432")
+    assert isinstance(match, Match)
     assert match.value == "1449319432"
     assert match.start == 0
     assert match.end == 10
 
     match = isbn_find("978-1-4493-1943-4", validate=True)
+    assert isinstance(match, Match)
     assert match.value == "978-1-4493-1943-4"
     assert match.start == 0
     assert match.end == 17
 
     match = isbn_find("978-1-4493-1943-4", validate=False)
+    assert isinstance(match, Match)
     assert match.value == "978-1-4493-1943-4"
     assert match.start == 0
     assert match.end == 17
 
     assert not isbn_find("978-1-4493-1943-5", validate=True)
     match = isbn_find("978-1-4493-1943-5", validate=False)
+    assert isinstance(match, Match)
     assert match.value == "978-1-4493-1943-5"
     assert match.start == 0
     assert match.end == 17

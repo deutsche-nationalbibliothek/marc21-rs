@@ -38,6 +38,7 @@ International Standard Serial Number (ISSN)
 .. autosummary::
 	:toctree: api/
 
+	issn_find
 	issn_from_urn
 	issn_re
 	issn_validate
