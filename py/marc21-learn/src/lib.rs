@@ -49,6 +49,7 @@ fn _runtime(
     m.add_wrapped(wrap_pyfunction!(pid::isbn_validate))?;
     // ISSN
     m.add_wrapped(wrap_pyfunction!(pid::issn_find))?;
+    m.add_wrapped(wrap_pyfunction!(pid::issn_findall))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_from_urn))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_validate))?;
     parent.add_submodule(&m)?;

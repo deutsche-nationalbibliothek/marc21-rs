@@ -11,6 +11,7 @@ from marc21_learn._runtime.pid import (
     isbn_truncate,
     isbn_validate,
     issn_find,
+    issn_findall,
     issn_from_urn,
     issn_validate,
 )
@@ -27,6 +28,7 @@ __all__ = [
     "isbn_truncate",
     "isbn_validate",
     "issn_find",
+    "issn_findall",
     "issn_from_urn",
     "issn_re",
     "issn_validate",
