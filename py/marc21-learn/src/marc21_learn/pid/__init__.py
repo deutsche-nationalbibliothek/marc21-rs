@@ -13,6 +13,7 @@ from marc21_learn._runtime.pid import (
     issn_from_urn,
     issn_validate,
 )
+from marc21_learn.pid._issn import issn_re
 
 __all__ = [
     "doi_from_isbn",
@@ -25,5 +26,6 @@ __all__ = [
     "isbn_truncate",
     "isbn_validate",
     "issn_from_urn",
+    "issn_re",
     "issn_validate",
 ]
