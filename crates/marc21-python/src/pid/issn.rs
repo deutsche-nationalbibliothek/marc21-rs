@@ -73,7 +73,7 @@ pub fn issn_validate(value: &str) -> bool {
 /// ------
 /// ValueError
 ///     Raised if the URN does not start with `urn:issn:`
-///    (case-insensitive) or the extracted value is not a valid ISSN.
+///     (case-insensitive) or the extracted value is not a valid ISSN.
 ///
 /// Examples
 /// --------
