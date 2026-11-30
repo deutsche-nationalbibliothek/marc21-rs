@@ -4,7 +4,30 @@ import re
 
 import pytest
 
-from marc21_learn.pid import issn_from_urn, issn_re, issn_validate
+from marc21_learn import Match
+from marc21_learn.pid import issn_find, issn_from_urn, issn_re, issn_validate
+
+
+def test_issn_find() -> None:
+    """Test the `issn_find` function."""
+    match = issn_find("eISSN 2191-4664")
+    assert isinstance(match, Match)
+    assert match.value == "2191-4664"
+    assert str(match) == "2191-4664"
+    assert match.start == 6
+    assert match.end == 15
+
+    assert issn_find("eISSN 2191-4664", validate=True)
+    assert not issn_find("eISSN 2191-466X", validate=True)
+    assert issn_find("eISSN 2191-4664", validate=False)
+    assert issn_find("eISSN 2191-466X", validate=False)
+
+    # seperators
+    assert str(issn_find("2191-4664")) == "2191-4664"
+    assert str(issn_find("2191\u00ad4664")) == "2191-4664"
+    assert str(issn_find("2191\u20104664")) == "2191-4664"
+    assert str(issn_find("2191\u20114664")) == "2191-4664"
+    assert str(issn_find("2191\u20144664")) == "2191-4664"
 
 
 def test_issn_from_urn() -> None:
