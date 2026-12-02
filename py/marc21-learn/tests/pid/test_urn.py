@@ -1,0 +1,44 @@
+"""Test Uniform Resource Name (URN) functions."""
+
+import pytest
+
+from marc21_learn.pid import urn_from_isbn
+
+
+def test_urn_from_isbn() -> None:
+    """Test the `urn_from_isbn` function."""
+    assert urn_from_isbn("978-0-201-89683-1") == "urn:isbn:978-0-201-89683-1"
+    assert urn_from_isbn("9780201896831") == "urn:isbn:978-0-201-89683-1"
+    assert urn_from_isbn("0-201-89683-4") == "urn:isbn:0-201-89683-4"
+    assert urn_from_isbn("0201896834") == "urn:isbn:0-201-89683-4"
+
+    # Version
+    isbn = "978-0-201-89683-1"
+    assert urn_from_isbn(isbn, version=None) == "urn:isbn:978-0-201-89683-1"
+    assert urn_from_isbn(isbn, version="ISBN-10") == "urn:isbn:0-201-89683-4"
+    assert (
+        urn_from_isbn(isbn, version="ISBN-13") == "urn:isbn:978-0-201-89683-1"
+    )
+
+    isbn = "0-201-89683-4"
+    assert urn_from_isbn(isbn, version=None) == "urn:isbn:0-201-89683-4"
+    assert urn_from_isbn(isbn, version="ISBN-10") == "urn:isbn:0-201-89683-4"
+    assert (
+        urn_from_isbn(isbn, version="ISBN-13") == "urn:isbn:978-0-201-89683-1"
+    )
+
+    with pytest.raises(
+        ValueError,
+        match=r"`version` must be one of {'ISBN-13', 'ISBN-10'}",
+    ):
+        urn_from_isbn("978-3-10-031820-6", version="ISBN-12")  # ty: ignore
+
+    # Invalid ISBN
+    assert not urn_from_isbn("978-0-201-89683-X", strict=False)
+    assert not urn_from_isbn("978-0-201-89683-X")
+
+    with pytest.raises(
+        ValueError,
+        match=r"The value '978-0-201-89683-X' is not a valid ISBN.",
+    ):
+        urn_from_isbn("978-0-201-89683-X", strict=True)
