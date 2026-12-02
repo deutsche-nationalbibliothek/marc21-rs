@@ -1,6 +1,7 @@
 mod doi;
 mod isbn;
 mod issn;
+mod urn;
 
 pub use doi::doi_from_isbn;
 pub use isbn::{
@@ -8,3 +9,4 @@ pub use isbn::{
     isbn_from_urn, isbn_hyphenate, isbn_truncate, isbn_validate,
 };
 pub use issn::{issn_find, issn_findall, issn_from_urn, issn_validate};
+pub use urn::urn_from_isbn;

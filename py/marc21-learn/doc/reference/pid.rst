@@ -43,3 +43,13 @@ International Standard Serial Number (ISSN)
 	issn_from_urn
 	issn_re
 	issn_validate
+
+Uniform Resource Name (URN)
+---------------------------
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+	:toctree: api/
+
+	urn_from_isbn
+
