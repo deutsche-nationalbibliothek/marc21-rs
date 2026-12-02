@@ -54,6 +54,7 @@ fn _runtime(
     m.add_wrapped(wrap_pyfunction!(pid::issn_validate))?;
     // URN
     m.add_wrapped(wrap_pyfunction!(pid::urn_from_isbn))?;
+    m.add_wrapped(wrap_pyfunction!(pid::urn_from_issn))?;
     parent.add_submodule(&m)?;
 
     set_name!(py, m, "marc21_learn._runtime.pid");

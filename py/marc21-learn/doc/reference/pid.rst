@@ -52,4 +52,5 @@ Uniform Resource Name (URN)
 	:toctree: api/
 
 	urn_from_isbn
+	urn_from_issn
 
