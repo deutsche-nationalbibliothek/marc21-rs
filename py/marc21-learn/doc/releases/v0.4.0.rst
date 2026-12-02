@@ -1,0 +1,23 @@
+==================
+marc21-learn 0.4.0
+==================
+
+*Release date: December 2, 2026.*
+
+The main feature of version ``0.4.0`` is a set of functions for working with
+International Standard Serial Numbers (ISSNs). These functions are based
+on the Rust library `issn`_, which provides an efficient parser for ISSNs,
+including checksum validation.
+
+The following functions were added:
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+
+	issn_find
+	issn_findall
+	issn_from_urn
+	issn_re
+	issn_validate
+
+.. _issn: https://github.com/deutsche-nationalbibliothek/issn-rs/
