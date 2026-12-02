@@ -2,7 +2,7 @@
 
 import pytest
 
-from marc21_learn.pid import urn_from_isbn
+from marc21_learn.pid import urn_from_isbn, urn_from_issn
 
 
 def test_urn_from_isbn() -> None:
@@ -42,3 +42,19 @@ def test_urn_from_isbn() -> None:
         match=r"The value '978-0-201-89683-X' is not a valid ISBN.",
     ):
         urn_from_isbn("978-0-201-89683-X", strict=True)
+
+
+def test_urn_from_issn() -> None:
+    """Test the `urn_from_issn` function."""
+    assert urn_from_issn("2191-4664") == "urn:issn:2191-4664"
+    assert urn_from_issn("0720-6763") == "urn:issn:0720-6763"
+
+    # Invalid ISSN
+    assert not urn_from_issn("2191-466X", strict=False)
+    assert not urn_from_issn("2191-466X")
+
+    with pytest.raises(
+        ValueError,
+        match=r"The value '2191-466X' is not a valid ISSN.",
+    ):
+        urn_from_issn("2191-466X", strict=True)

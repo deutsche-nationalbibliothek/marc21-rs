@@ -1,6 +1,7 @@
 use std::str::FromStr;
 
 use isbn::{Isbn, Isbn10, Isbn13};
+use issn::Issn;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
@@ -98,4 +99,60 @@ pub fn urn_from_isbn(
     };
 
     Ok(Some(format!("urn:isbn:{isbn}")))
+}
+
+/// Creates a URN from an ISSN.
+///
+/// This function creates a URN from an ISSN. The given value is always
+/// validated. Both the leading schema ``urn:`` and the namespace
+/// identifier ``issn:`` are returned in lower case.
+///
+/// .. versionadded:: 0.4.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// issn : str
+///     The ISSN to be converted.
+///
+/// strict : bool, default=False
+///     If set, a ``ValueError`` is raised if an invalid ISSN is passed,
+///     otherwise ``None`` is returned.
+///
+/// Returns
+/// -------
+/// str | None
+///     The URN created from the given ISSN.
+///
+/// Raises
+/// ------
+/// ValueError
+///     If the given ISSN is invalid and the ``strict`` flag is set.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import urn_from_issn
+/// >>>
+/// >>> urn_from_issn("2191-4664")
+/// 'urn:issn:2191-4664'
+#[pyfunction]
+#[pyo3(signature = (issn, *, strict = false))]
+pub fn urn_from_issn(
+    issn: &str,
+    strict: bool,
+) -> PyResult<Option<String>> {
+    let issn = match Issn::new(issn) {
+        Ok(issn) => issn,
+        Err(_) if !strict => return Ok(None),
+        Err(_) => {
+            return Err(PyValueError::new_err(format!(
+                "The value '{issn}' is not a valid ISSN."
+            )));
+        }
+    };
+
+    Ok(Some(format!("urn:issn:{issn}")))
 }
