@@ -196,6 +196,38 @@ The validator supports the following options/flags:
   : If this flag is set, the result is inverted: A record fails
     validation if the filter expression is `false`.
 
+
+### ISNI
+
+The *isni* validator checks whether the content of a field contains a
+valid [International Standard Name Identifier] (ISNI). Validation fails
+if the ISNI does not match any of the following formats or if the check
+digit C is incorrect:
+
+* `NNNNNNNNNNNNNNNC` (compact, default)
+* `ISNI NNNN NNNN NNNN NNNC` (human-readable, print)
+* `https://isni.org/isni/NNNNNNNNNNNNNNNC` (URL)
+* `(isni)NNNNNNNNNNNNNNNC` (LOC, MARC21)
+
+```toml
+[rule.ISNI]
+validator = 'isni'
+path = '024/7#{ a | 2 == "isni" }'
+```
+
+The validator supports the following options/flags:
+
+`path = <path>`
+  : A [path] expression which specifies the values to be checked.
+  
+`scope = <record-matcher>`
+  : Only records that meet the specified [record matcher] are checked.
+
+`invert-matcher = true | false`
+  : If this flag is set, the result is inverted: A record fails
+    validation if the filter expression is `false`.
+
+
 ### ISSN
 
 The *issn* validator checks whether the content of a field contains a valid
@@ -236,6 +268,7 @@ The validator supports the following options/flags:
 
 [DVRF]: https://gbv.github.io/data-validation-report-format/
 [International Standard Serial Number]: https://en.wikipedia.org/wiki/ISSN
+[International Standard Name Identifier]: https://en.wikipedia.org/wiki/International_Standard_Name_Identifier
 [path]: ../../concepts/query-and-path.md#path
 [query]: ../../concepts/query-and-path.md#query
 [record matcher]: ../../concepts/record-matcher.md

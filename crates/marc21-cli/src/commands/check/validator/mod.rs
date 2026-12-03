@@ -5,6 +5,7 @@ mod datetime;
 mod duplicates;
 mod filter;
 mod isbn;
+mod isni;
 mod issn;
 
 #[derive(Debug, Deserialize)]
@@ -16,6 +17,7 @@ pub(crate) enum Validator {
     Filter(Box<filter::Filter>),
     Isbn(Box<isbn::Isbn>),
     Issn(Box<issn::Issn>),
+    Isni(Box<isni::Isni>),
 }
 
 #[derive(Debug, Default)]
