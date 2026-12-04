@@ -1,4 +1,4 @@
-"""Test  functions."""
+"""Test ISSN functions."""
 
 import re
 
