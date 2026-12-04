@@ -1,6 +1,35 @@
 """Test ISNI functions."""
 
-from marc21_learn.pid import isni_validate
+import pytest
+
+from marc21_learn.pid import isni_from_urn, isni_validate
+
+
+def test_isni_from_urn() -> None:
+    """Tests the `isni_from_urn` function."""
+    assert isni_from_urn("urn:isni:0000000121241960") == "0000000121241960"
+    assert isni_from_urn("URN:ISNI:0000000121241960") == "0000000121241960"
+
+    # strict
+    assert isni_from_urn("urn:isni:000000012124196X") is None
+
+    with pytest.raises(
+        ValueError,
+        match=r"The extracted value '000000012124196X' is not a valid ISNI.",
+    ):
+        isni_from_urn("urn:isni:000000012124196X", strict=True)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The urn 'urn:foo:0000000121241960' is not associated with the 'isni' namespace.",
+    ):
+        isni_from_urn("urn:foo:0000000121241960", strict=True)
+
+    with pytest.raises(
+        ValueError,
+        match=r"The value 'foo:issn:0000000121241960' is not a URN \(missing 'urn:' prefix\).",
+    ):
+        isni_from_urn("foo:issn:0000000121241960", strict=True)
 
 
 def test_isni_validate() -> None:
