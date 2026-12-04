@@ -11,4 +11,4 @@ pub use isbn::{
 };
 pub use isni::{isni_format, isni_from_urn, isni_validate};
 pub use issn::{issn_find, issn_findall, issn_from_urn, issn_validate};
-pub use urn::{urn_from_isbn, urn_from_issn};
+pub use urn::{urn_from_isbn, urn_from_isni, urn_from_issn};

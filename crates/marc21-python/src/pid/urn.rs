@@ -1,6 +1,7 @@
 use std::str::FromStr;
 
 use isbn::{Isbn, Isbn10, Isbn13};
+use isni::Isni;
 use issn::Issn;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -155,4 +156,60 @@ pub fn urn_from_issn(
     };
 
     Ok(Some(format!("urn:issn:{issn}")))
+}
+
+/// Creates a URN from an ISNI.
+///
+/// This function creates a URN from an ISNI. The given value is always
+/// validated. Both the leading schema ``urn:`` and the namespace
+/// identifier ``isni:`` are returned in lower case.
+///
+/// .. versionadded:: 0.5.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// isni : str
+///     The ISNI to be converted.
+///
+/// strict : bool, default=False
+///     If set, a ``ValueError`` is raised if an invalid ISNI is passed,
+///     otherwise ``None`` is returned.
+///
+/// Returns
+/// -------
+/// str | None
+///     The URN created from the given ISNI.
+///
+/// Raises
+/// ------
+/// ValueError
+///     If the given ISNI is invalid and the ``strict`` flag is set.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import urn_from_isni
+/// >>>
+/// >>> urn_from_isni("0000000121241960")
+/// 'urn:isni:0000000121241960'
+#[pyfunction]
+#[pyo3(signature = (isni, *, strict = false))]
+pub fn urn_from_isni(
+    isni: &str,
+    strict: bool,
+) -> PyResult<Option<String>> {
+    let isni = match Isni::new(isni) {
+        Ok(isni) => isni,
+        Err(_) if !strict => return Ok(None),
+        Err(_) => {
+            return Err(PyValueError::new_err(format!(
+                "The value '{isni}' is not a valid ISNI."
+            )));
+        }
+    };
+
+    Ok(Some(format!("urn:isni:{isni}")))
 }

@@ -2,7 +2,7 @@
 
 import pytest
 
-from marc21_learn.pid import urn_from_isbn, urn_from_issn
+from marc21_learn.pid import urn_from_isbn, urn_from_isni, urn_from_issn
 
 
 def test_urn_from_isbn() -> None:
@@ -58,3 +58,29 @@ def test_urn_from_issn() -> None:
         match=r"The value '2191-466X' is not a valid ISSN.",
     ):
         urn_from_issn("2191-466X", strict=True)
+
+
+def test_urn_from_isni() -> None:
+    """Test the `urn_from_isni` function."""
+    assert urn_from_isni("0000000121241960") == "urn:isni:0000000121241960"
+    assert (
+        urn_from_isni("(isni)0000000121241960") == "urn:isni:0000000121241960"
+    )
+    assert (
+        urn_from_isni("ISNI 0000 0001 2124 1960")
+        == "urn:isni:0000000121241960"
+    )
+    assert (
+        urn_from_isni("https://isni.org/isni/0000000121241960")
+        == "urn:isni:0000000121241960"
+    )
+
+    # Invalid ISSN
+    assert not urn_from_isni("000000012124196X", strict=False)
+    assert not urn_from_isni("000000012124196X")
+
+    with pytest.raises(
+        ValueError,
+        match=r"The value '000000012124196X' is not a valid ISNI.",
+    ):
+        urn_from_isni("000000012124196X", strict=True)
