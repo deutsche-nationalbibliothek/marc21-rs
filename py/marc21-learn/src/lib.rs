@@ -36,8 +36,10 @@ fn _runtime(
 
     // PID
     let m = PyModule::new(parent.py(), "pid")?;
+
     // DOI
     m.add_wrapped(wrap_pyfunction!(pid::doi_from_isbn))?;
+
     // ISBN
     m.add_wrapped(wrap_pyfunction!(pid::isbn_canonicalize))?;
     m.add_wrapped(wrap_pyfunction!(pid::isbn_find))?;
@@ -47,16 +49,21 @@ fn _runtime(
     m.add_wrapped(wrap_pyfunction!(pid::isbn_hyphenate))?;
     m.add_wrapped(wrap_pyfunction!(pid::isbn_truncate))?;
     m.add_wrapped(wrap_pyfunction!(pid::isbn_validate))?;
+
+    // ISNI
+    m.add_wrapped(wrap_pyfunction!(pid::isni_validate))?;
+
     // ISSN
     m.add_wrapped(wrap_pyfunction!(pid::issn_find))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_findall))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_from_urn))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_validate))?;
+
     // URN
     m.add_wrapped(wrap_pyfunction!(pid::urn_from_isbn))?;
     m.add_wrapped(wrap_pyfunction!(pid::urn_from_issn))?;
-    parent.add_submodule(&m)?;
 
+    parent.add_submodule(&m)?;
     set_name!(py, m, "marc21_learn._runtime.pid");
 
     Ok(())

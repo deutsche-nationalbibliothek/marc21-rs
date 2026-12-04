@@ -12,6 +12,8 @@ from marc21_learn._runtime.pid import (
     isbn_hyphenate,
     isbn_truncate,
     isbn_validate,
+    # ISNI
+    isni_validate,
     # ISSN
     issn_find,
     issn_findall,
@@ -35,6 +37,8 @@ __all__ = [
     "isbn_hyphenate",
     "isbn_truncate",
     "isbn_validate",
+    # ISNI
+    "isni_validate",
     # ISSN
     "issn_find",
     "issn_findall",

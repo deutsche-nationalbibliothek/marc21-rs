@@ -31,6 +31,15 @@ International Standard Book Number (ISBN)
 	isbn_truncate
 	isbn_validate
 
+International Standard Name Identifier (ISNI)
+---------------------------------------------
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+	:toctree: api/
+
+	isni_validate
+
 International Standard Serial Number (ISSN)
 -------------------------------------------
  
