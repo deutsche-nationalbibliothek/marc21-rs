@@ -63,6 +63,7 @@ fn _runtime(
 
     // URN
     m.add_wrapped(wrap_pyfunction!(pid::urn_from_isbn))?;
+    m.add_wrapped(wrap_pyfunction!(pid::urn_from_isni))?;
     m.add_wrapped(wrap_pyfunction!(pid::urn_from_issn))?;
 
     parent.add_submodule(&m)?;
