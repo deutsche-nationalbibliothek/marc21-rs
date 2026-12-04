@@ -23,8 +23,16 @@ type IsbnElement = Literal[
     "check-digit",
 ]
 
+type IsniLayout = Literal[
+    "compact",
+    "display",
+    "isni.org",
+    "marc",
+]
+
 __all__ = [
     "IsbnElement",
     "IsbnVersion",
+    "IsniLayout",
     "UnicodeForm",
 ]

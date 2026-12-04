@@ -2,7 +2,46 @@
 
 import pytest
 
-from marc21_learn.pid import isni_from_urn, isni_validate
+from marc21_learn.pid import isni_format, isni_from_urn, isni_validate
+
+
+def test_isni_format() -> None:
+    """Tests the `isni_format` function."""
+    assert isni_format("0000000121241960") == "0000000121241960"
+
+    assert (
+        isni_format("0000000121241960", layout="compact")
+        == "0000000121241960"
+    )
+    assert (
+        isni_format("0000000121241960", layout="isni.org")
+        == "https://isni.org/isni/0000000121241960"
+    )
+    assert (
+        isni_format("0000000121241960", layout="display")
+        == "ISNI 0000 0001 2124 1960"
+    )
+    assert (
+        isni_format("0000000121241960", layout="marc")
+        == "(isni)0000000121241960"
+    )
+
+    # invalid layout
+    with pytest.raises(
+        ValueError,
+        match=r"`layout` must be one of {'compact', 'display', 'insi.org', 'marc'}, got 'foobar'",
+    ):
+        isni_format("0000000121241960", layout="foobar")  # ty: ignore
+
+    # strict
+    assert not isni_format("000000012124196Y", strict=False)
+    assert not isni_format("000000012124196Y")
+
+    with pytest.raises(
+        ValueError,
+        match=r"The given value '000000012124196X' is not a valid ISNI.",
+    ):
+        isni_format("000000012124196X", strict=True)
 
 
 def test_isni_from_urn() -> None:
