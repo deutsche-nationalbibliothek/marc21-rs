@@ -38,6 +38,7 @@ International Standard Name Identifier (ISNI)
 .. autosummary::
 	:toctree: api/
 
+	isni_from_urn
 	isni_validate
 
 International Standard Serial Number (ISSN)
