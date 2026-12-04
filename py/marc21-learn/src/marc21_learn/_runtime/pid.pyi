@@ -1,5 +1,5 @@
 from marc21_learn import Match
-from marc21_learn._typing import IsbnElement, IsbnVersion
+from marc21_learn._typing import IsbnElement, IsbnVersion, IsniLayout
 
 # DOI
 def doi_from_isbn(
@@ -49,6 +49,12 @@ def isbn_truncate(
 ) -> str | None: ...
 
 # ISNI
+def isni_format(
+    isni: str,
+    *,
+    layout: IsniLayout | None = None,
+    strict: bool = False,
+) -> str | None: ...
 def isni_from_urn(urn: str, *, strict: bool = False) -> str | None: ...
 def isni_validate(value: str) -> bool: ...
 
