@@ -111,6 +111,7 @@ impl Rule {
             Validator::Isbn(ref v) => v.is_valid(record),
             Validator::Issn(ref v) => v.is_valid(record),
             Validator::Isni(ref v) => v.is_valid(record),
+            Validator::Orcid(ref v) => v.is_valid(record),
         };
 
         if let Some(outcome) = result
