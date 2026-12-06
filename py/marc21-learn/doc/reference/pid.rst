@@ -15,6 +15,15 @@ Digital Object Identifier (DOI)
 
 	doi_from_isbn
 
+Open Researcher and Contributor ID (ORCID)
+------------------------------------------
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+	:toctree: api/
+
+	orcid_validate
+
 International Standard Book Number (ISBN)
 -----------------------------------------
 

@@ -7,6 +7,9 @@ def doi_from_isbn(
     strict: bool = False,
 ) -> str | None: ...
 
+# ORCID
+def orcid_validate(value: str) -> bool: ...
+
 # ISBN
 def isbn_from_doi(
     value: str,
