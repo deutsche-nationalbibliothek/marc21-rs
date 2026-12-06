@@ -7,6 +7,7 @@ mod filter;
 mod isbn;
 mod isni;
 mod issn;
+mod orcid;
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -18,6 +19,7 @@ pub(crate) enum Validator {
     Isbn(Box<isbn::Isbn>),
     Issn(Box<issn::Issn>),
     Isni(Box<isni::Isni>),
+    Orcid(Box<orcid::Orcid>),
 }
 
 #[derive(Debug, Default)]

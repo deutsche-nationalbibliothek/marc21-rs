@@ -197,6 +197,37 @@ The validator supports the following options/flags:
     validation if the filter expression is `false`.
 
 
+### ORCID
+
+The *orcid* validator checks whether the content of a field contains a
+valid [Open Researcher and Contributor ID] (ORCID). Validation fails if
+the ORCID does not match one of the following formats, the check digit
+is incorrect, or the ORCID falls outside the ISNI ranges in which ORCIDs
+are allocated.
+
+* `NNNN-NNNN-NNNN-NNNC` (compact)
+* `https://orcid.org/NNNNNNNNNNNNNNNC` (URL)
+* `(orcid)NNNNNNNNNNNNNNNC` (LOC, MARC21)
+
+```toml
+[rule.ORCID]
+validator = 'orcid'
+path = '024/7#{ a | 2 == "orcid" }'
+```
+
+The validator supports the following options/flags:
+
+`path = <path>`
+  : A [path] expression which specifies the values to be checked.
+  
+`scope = <record-matcher>`
+  : Only records that meet the specified [record matcher] are checked.
+
+`invert-matcher = true | false`
+  : If this flag is set, the result is inverted: A record fails
+    validation if the filter expression is `false`.
+
+
 ### ISNI
 
 The *isni* validator checks whether the content of a field contains a
@@ -267,8 +298,9 @@ The validator supports the following options/flags:
 
 
 [DVRF]: https://gbv.github.io/data-validation-report-format/
-[International Standard Serial Number]: https://en.wikipedia.org/wiki/ISSN
 [International Standard Name Identifier]: https://en.wikipedia.org/wiki/International_Standard_Name_Identifier
+[International Standard Serial Number]: https://en.wikipedia.org/wiki/ISSN
+[Open Researcher and Contributor ID]: https://en.wikipedia.org/wiki/ORCID
 [path]: ../../concepts/query-and-path.md#path
 [query]: ../../concepts/query-and-path.md#query
 [record matcher]: ../../concepts/record-matcher.md
