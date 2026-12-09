@@ -184,7 +184,7 @@ impl Filter {
                         record.write_to(&mut output)?;
 
                         count += 1;
-                        if self.limit > 0 && (count > self.limit) {
+                        if self.limit == count {
                             break 'outer;
                         }
                     }
