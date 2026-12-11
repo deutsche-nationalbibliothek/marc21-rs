@@ -22,6 +22,7 @@ Open Researcher and Contributor ID (ORCID)
 .. autosummary::
 	:toctree: api/
 
+	orcid_find
 	orcid_validate
 
 International Standard Book Number (ISBN)

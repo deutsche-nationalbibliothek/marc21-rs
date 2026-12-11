@@ -41,6 +41,7 @@ fn _runtime(
     m.add_wrapped(wrap_pyfunction!(pid::doi_from_isbn))?;
 
     // ORCID
+    m.add_wrapped(wrap_pyfunction!(pid::orcid_find))?;
     m.add_wrapped(wrap_pyfunction!(pid::orcid_validate))?;
 
     // ISBN
