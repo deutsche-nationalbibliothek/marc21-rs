@@ -10,9 +10,6 @@ from marc21_learn._runtime.pid import (
     isbn_hyphenate,
     isbn_truncate,
     isbn_validate,
-    isni_format,
-    isni_from_urn,
-    isni_validate,
     issn_find,
     issn_findall,
     issn_from_urn,
@@ -20,6 +17,12 @@ from marc21_learn._runtime.pid import (
     urn_from_isbn,
     urn_from_isni,
     urn_from_issn,
+)
+from marc21_learn.pid._isni import (
+    isni_find,
+    isni_format,
+    isni_from_urn,
+    isni_validate,
 )
 from marc21_learn.pid._issn import issn_re
 from marc21_learn.pid._orcid import (
@@ -40,6 +43,7 @@ __all__ = [
     "isbn_hyphenate",
     "isbn_truncate",
     "isbn_validate",
+    "isni_find",
     "isni_format",
     "isni_from_urn",
     "isni_validate",

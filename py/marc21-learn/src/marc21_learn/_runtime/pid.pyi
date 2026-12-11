@@ -12,21 +12,6 @@ def doi_from_isbn(
     strict: bool = False,
 ) -> str | None: ...
 
-# ORCID
-def orcid_find(haystack: str, *, validate: bool = False) -> Match | None: ...
-def orcid_findall(
-    haystack: str,
-    *,
-    validate: bool = False,
-) -> list[Match]: ...
-def orcid_format(
-    orcid: str,
-    *,
-    layout: OrcidLayout | None = None,
-    strict: bool = False,
-) -> str | None: ...
-def orcid_validate(value: str) -> bool: ...
-
 # ISBN
 def isbn_from_doi(
     value: str,
@@ -69,6 +54,7 @@ def isbn_truncate(
 ) -> str | None: ...
 
 # ISNI
+def isni_find(haystack: str, *, validate: bool = False) -> Match | None: ...
 def isni_format(
     isni: str,
     *,
@@ -83,6 +69,21 @@ def issn_find(haystack: str, *, validate: bool = False) -> Match | None: ...
 def issn_findall(haystack: str, *, validate: bool = False) -> list[Match]: ...
 def issn_from_urn(urn: str, *, strict: bool = False) -> str | None: ...
 def issn_validate(value: str) -> bool: ...
+
+# ORCID
+def orcid_find(haystack: str, *, validate: bool = False) -> Match | None: ...
+def orcid_findall(
+    haystack: str,
+    *,
+    validate: bool = False,
+) -> list[Match]: ...
+def orcid_format(
+    orcid: str,
+    *,
+    layout: OrcidLayout | None = None,
+    strict: bool = False,
+) -> str | None: ...
+def orcid_validate(value: str) -> bool: ...
 
 # URN
 def urn_from_isbn(

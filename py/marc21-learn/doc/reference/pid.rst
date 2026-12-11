@@ -37,6 +37,7 @@ International Standard Name Identifier (ISNI)
 .. autosummary::
 	:toctree: api/
 
+	isni_find
 	isni_format
 	isni_from_urn
 	isni_validate

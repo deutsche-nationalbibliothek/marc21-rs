@@ -10,7 +10,7 @@ pub use isbn::{
     isbn_canonicalize, isbn_find, isbn_findall, isbn_from_doi,
     isbn_from_urn, isbn_hyphenate, isbn_truncate, isbn_validate,
 };
-pub use isni::{isni_format, isni_from_urn, isni_validate};
+pub use isni::{isni_find, isni_format, isni_from_urn, isni_validate};
 pub use issn::{issn_find, issn_findall, issn_from_urn, issn_validate};
 pub use orcid::{
     orcid_find, orcid_findall, orcid_format, orcid_validate,

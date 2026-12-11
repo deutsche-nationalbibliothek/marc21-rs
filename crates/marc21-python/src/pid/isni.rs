@@ -1,7 +1,27 @@
+use std::str::FromStr;
+use std::sync::OnceLock;
+
 use isni::Isni;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::pybacked::PyBackedStr;
+use regex::Regex;
+
+use crate::PyMatch;
+
+fn isni_re() -> &'static Regex {
+    static ISNI_RE: OnceLock<Regex> = OnceLock::new();
+
+    ISNI_RE.get_or_init(|| {
+        Regex::new(
+            r"(?ix)
+                (?:https:\/\/isni\.org\/isni\/|\(isni\)|ISNI\s)
+                (\d{4})\s?(\d{4})\s?(\d{4})\s?(\d{3}[\dX])
+            ",
+        )
+        .unwrap()
+    })
+}
 
 #[derive(Debug, Default, PartialEq)]
 pub enum Layout {
@@ -35,7 +55,91 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
     }
 }
 
-/// Returns the specified ISNI in the specified format
+/// Find the first ISNI in the given haystack.
+///
+/// This function searches for the first ISNI in the given haystack.
+/// By default, the ISNI is validated (check digit verification); if
+/// an invalid ISNI is to be included as well, the ``validate``
+/// flag must be set to ``False``.
+///
+/// The underlying regular expression only accepts ISNIs that begin
+/// with one of the prefixes ``https://isni.org/``, ``ISNI\s``, or
+/// ``(isni)``. The search is case-insensitive, and the check digit
+/// ``x`` is normalized to ``X``.
+///
+/// .. versionadded:: 0.5.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// haystack : str
+///     The string to be searched.
+///
+/// validate : bool, default=True
+///     If set, the value found is verified to ensure that it is a
+///     formally valid ISNI.
+///
+/// Returns
+/// -------
+/// Match | None
+///     The first match, if any.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import isni_find
+/// >>>
+/// >>> isni_find("https://isni.org/isni/0000000121241960")
+/// Match(value: '0000000121241960', start: 0, end: 38)
+/// >>> isni_find("ISNI 0000 0001 2124 1960")
+/// Match(value: '0000000121241960', start: 0, end: 24)
+/// >>> isni_find("(isni)0000000121241960")
+/// Match(value: '0000000121241960', start: 0, end: 22)
+///
+/// The result can be converted to a string by using the ``__str__``
+/// interface:
+///
+/// >>> if (isni:= isni_find("(isni)0000000121241960")):
+/// ...     print(isni)
+/// ...
+/// 0000000121241960
+#[pyfunction]
+#[pyo3(signature = (haystack, *, validate = true))]
+pub fn isni_find(
+    haystack: &str,
+    validate: bool,
+) -> PyResult<Option<PyMatch>> {
+    for caps in isni_re().captures_iter(haystack) {
+        debug_assert_eq!(caps.len(), 5);
+
+        let group0 = caps.get(0).unwrap();
+        let value = format!(
+            "{}{}{}{}",
+            caps.get(1).unwrap().as_str(),
+            caps.get(2).unwrap().as_str(),
+            caps.get(3).unwrap().as_str(),
+            // If the case-insensitive match finds the check digit `x`,
+            // it is normalized to `X`.
+            caps.get(4).unwrap().as_str().to_uppercase(),
+        );
+
+        let r#match = PyMatch {
+            value,
+            start: group0.start(),
+            end: group0.end(),
+        };
+
+        if !validate || Isni::from_str(&r#match.value).is_ok() {
+            return Ok(Some(r#match));
+        }
+    }
+
+    Ok(None)
+}
+
+/// Returns the ISNI in the specified format
 ///
 /// This function formats the given ISNI according to the desired
 /// layout. If the ISNI is invalid, either the value ``None`` is
