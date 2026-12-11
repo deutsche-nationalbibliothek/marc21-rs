@@ -1,5 +1,10 @@
 from marc21_learn import Match
-from marc21_learn._typing import IsbnElement, IsbnVersion, IsniLayout
+from marc21_learn._typing import (
+    IsbnElement,
+    IsbnVersion,
+    IsniLayout,
+    OrcidLayout,
+)
 
 # DOI
 def doi_from_isbn(
@@ -14,6 +19,12 @@ def orcid_findall(
     *,
     validate: bool = False,
 ) -> list[Match]: ...
+def orcid_format(
+    orcid: str,
+    *,
+    layout: OrcidLayout | None = None,
+    strict: bool = False,
+) -> str | None: ...
 def orcid_validate(value: str) -> bool: ...
 
 # ISBN

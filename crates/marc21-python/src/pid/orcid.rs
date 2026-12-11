@@ -2,7 +2,9 @@ use std::str::FromStr;
 use std::sync::OnceLock;
 
 use isni::Orcid;
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::pybacked::PyBackedStr;
 use regex::Regex;
 
 use crate::PyMatch;
@@ -18,6 +20,35 @@ fn orcid_re() -> &'static Regex {
         )
         .unwrap()
     })
+}
+
+#[derive(Debug, Default, PartialEq)]
+pub enum Layout {
+    #[default]
+    Full,
+    Compact,
+    Marc,
+}
+
+impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
+    type Error = PyErr;
+
+    fn extract(
+        o: Borrowed<'a, 'py, PyAny>,
+    ) -> Result<Self, Self::Error> {
+        let version = match &*o.extract::<PyBackedStr>()? {
+            "compact" => Self::Compact,
+            "full" => Self::Full,
+            "marc" => Self::Marc,
+            v => {
+                return Err(PyValueError::new_err(format!(
+                    "`layout` must be one of {{'full', 'compact', 'marc'}}, got '{v}'"
+                )));
+            }
+        };
+
+        Ok(version)
+    }
 }
 
 /// Find the first ORCiD in the given haystack.
@@ -198,6 +229,77 @@ pub fn orcid_findall(
     }
 
     Ok(result)
+}
+
+/// Returns the specified ORCID iD in the specified format
+///
+/// This function formats the given ORCID iD according to the desired
+/// layout. If the ORCID iD is invalid, either the value ``None`` is
+/// returned, or—if the ``strict`` flag is set—a ``ValueError`` is
+/// raised.
+///
+/// .. versionadded:: 0.5.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// orcid : str
+///     The ORCID iD to be formatted
+///
+/// layout : {'full', 'compact', 'marc'}, default='full'
+///     Choose the desired layout in which the ORCID iD should be
+///     returned.
+///
+/// strict : bool, default=False
+///     If set, a ``ValueError`` is raised if an invalid ORCID iD is
+///     passed, otherwise ``None`` is returned.
+///
+/// Returns
+/// -------
+/// str | None
+///     The formatted ORCID iD.
+///
+/// Raises
+/// ------
+/// ValueError
+///     Raised if the ``strict`` flag is set and the given ORCID iD is
+///     invalid, or if the ``layout`` is not recognized.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import orcid_format
+/// >>>
+/// >>> orcid_format("https://orcid.org/0000-0002-2771-9344", layout="full")
+/// 'https://orcid.org/0000-0002-2771-9344'
+/// >>> orcid_format("https://orcid.org/0000-0002-2771-9344", layout="compact")
+/// '0000-0002-2771-9344'
+/// >>> orcid_format("https://orcid.org/0000-0002-2771-9344", layout="marc")
+/// '(orcid)0000-0002-2771-9344'
+#[pyfunction]
+#[pyo3(signature = (orcid, *, layout = None, strict = false))]
+pub fn orcid_format(
+    orcid: &str,
+    layout: Option<Layout>,
+    strict: bool,
+) -> PyResult<Option<String>> {
+    let orcid = match Orcid::new(orcid) {
+        Ok(orcid) => orcid.to_string(),
+        Err(_) if !strict => return Ok(None),
+        Err(_) => {
+            return Err(PyValueError::new_err(format!(
+                "The given value '{orcid}' is not a valid ORCID iD."
+            )));
+        }
+    };
+
+    Ok(Some(match layout.unwrap_or_default() {
+        Layout::Full => format!("https://orcid.org/{orcid}"),
+        Layout::Marc => format!("(orcid){orcid}"),
+        Layout::Compact => orcid.to_string(),
+    }))
 }
 
 /// Checks whether the value is a valid ORCID.
