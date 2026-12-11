@@ -1,7 +1,7 @@
 """Test ORCID functions."""
 
 from marc21_learn import Match
-from marc21_learn.pid import orcid_find, orcid_validate
+from marc21_learn.pid import orcid_find, orcid_findall, orcid_validate
 
 
 def test_orcid_find() -> None:
@@ -36,6 +36,41 @@ def test_orcid_find() -> None:
     # missing / wrong prefixes
     assert not orcid_find("http://orcid.org/0009-0000-8366-9524")
     assert not orcid_find("0009-0000-8366-9524")
+
+
+def test_orcid_findall() -> None:
+    """Tests the `orcid_findall` function."""
+    matches = orcid_findall("(orcid)0009-0000-8366-9524")
+    assert len(matches) == 1
+    assert matches[0].value == "0009-0000-8366-9524"
+    assert matches[0].start == 0
+    assert matches[0].end == 26
+
+    matches = orcid_findall(
+        '<a href="https://orcid.org/0009-0000-8366-9524">ORCiD 0009-0000-8366-9524</a>',
+    )
+    assert len(matches) == 2
+
+    assert matches[0].value == "0009-0000-8366-9524"
+    assert matches[0].start == 9
+    assert matches[0].end == 46
+
+    assert matches[1].value == "0009-0000-8366-9524"
+    assert matches[1].start == 48
+    assert matches[1].end == 73
+
+    # validate flag
+    matches = orcid_findall("(orcid)0009-0000-8366-9524", validate=True)
+    assert len(matches) == 1
+
+    matches = orcid_findall("(orcid)0009-0000-8366-9524", validate=False)
+    assert len(matches) == 1
+
+    matches = orcid_findall("(orcid)0009-0000-8366-952X", validate=True)
+    assert len(matches) == 0
+
+    matches = orcid_findall("(orcid)0009-0000-8366-952X", validate=False)
+    assert len(matches) == 1
 
 
 def test_orcid_validate() -> None:

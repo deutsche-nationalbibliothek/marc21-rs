@@ -9,6 +9,11 @@ def doi_from_isbn(
 
 # ORCID
 def orcid_find(haystack: str, *, validate: bool = False) -> Match | None: ...
+def orcid_findall(
+    haystack: str,
+    *,
+    validate: bool = False,
+) -> list[Match]: ...
 def orcid_validate(value: str) -> bool: ...
 
 # ISBN
