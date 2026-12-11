@@ -2,7 +2,59 @@
 
 import pytest
 
-from marc21_learn.pid import isni_format, isni_from_urn, isni_validate
+from marc21_learn import Match
+from marc21_learn.pid import (
+    isni_find,
+    isni_format,
+    isni_from_urn,
+    isni_validate,
+)
+
+
+def test_isni_find() -> None:
+    """Tests the `isni_find` function."""
+    match = isni_find("(isni)0000000121241960")
+    assert isinstance(match, Match)
+    assert match.value == "0000000121241960"
+    assert match.start == 0
+    assert match.end == 22
+
+    match = isni_find("ISNI 0000 0001 2124 1960")
+    assert isinstance(match, Match)
+    assert match.value == "0000000121241960"
+    assert match.start == 0
+    assert match.end == 24
+
+    match = isni_find("ISNI 0000000121241960")
+    assert isinstance(match, Match)
+    assert match.value == "0000000121241960"
+    assert match.start == 0
+    assert match.end == 21
+
+    match = isni_find("https://isni.org/isni/0000000121241960")
+    assert isinstance(match, Match)
+    assert match.value == "0000000121241960"
+    assert match.start == 0
+    assert match.end == 38
+
+    # validate
+    match = isni_find(
+        "(isni)000000012124196X, (isni)0000000121241960",
+        validate=True,
+    )
+    assert isinstance(match, Match)
+    assert match.value == "0000000121241960"
+    assert match.start == 24
+    assert match.end == 46
+
+    match = isni_find(
+        "(isni)000000012124196X, (isni)0000000121241960",
+        validate=False,
+    )
+    assert isinstance(match, Match)
+    assert match.value == "000000012124196X"
+    assert match.start == 0
+    assert match.end == 22
 
 
 def test_isni_format() -> None:
