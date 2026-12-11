@@ -3,7 +3,6 @@
 marc21\_learn.pid
 =================
 
-
 .. automodule:: marc21_learn.pid
 
 Digital Object Identifier (DOI)
@@ -14,17 +13,6 @@ Digital Object Identifier (DOI)
 	:toctree: api/
 
 	doi_from_isbn
-
-Open Researcher and Contributor ID (ORCID)
-------------------------------------------
-
-.. currentmodule:: marc21_learn.pid
-.. autosummary::
-	:toctree: api/
-
-	orcid_find
-	orcid_findall
-	orcid_validate
 
 International Standard Book Number (ISBN)
 -----------------------------------------
@@ -65,6 +53,18 @@ International Standard Serial Number (ISSN)
 	issn_from_urn
 	issn_re
 	issn_validate
+
+Open Researcher and Contributor ID (ORCID)
+------------------------------------------
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+	:toctree: api/
+
+	orcid_find
+	orcid_findall
+	orcid_format
+	orcid_validate
 
 Uniform Resource Name (URN)
 ---------------------------

@@ -1,7 +1,14 @@
 """Test ORCID functions."""
 
+import pytest
+
 from marc21_learn import Match
-from marc21_learn.pid import orcid_find, orcid_findall, orcid_validate
+from marc21_learn.pid import (
+    orcid_find,
+    orcid_findall,
+    orcid_format,
+    orcid_validate,
+)
 
 
 def test_orcid_find() -> None:
@@ -71,6 +78,33 @@ def test_orcid_findall() -> None:
 
     matches = orcid_findall("(orcid)0009-0000-8366-952X", validate=False)
     assert len(matches) == 1
+
+
+def test_orcid_format() -> None:
+    """Tests the `orcid_format` function."""
+    orcid = "https://orcid.org/0000-0002-2771-9344"
+
+    assert orcid_format(orcid, layout="full") == orcid
+    assert orcid_format(orcid, layout="compact") == "0000-0002-2771-9344"
+    assert orcid_format(orcid, layout="marc") == "(orcid)0000-0002-2771-9344"
+
+    # strict
+    assert orcid_format(orcid, strict=False) == orcid
+    assert orcid_format(orcid, strict=True) == orcid
+
+    assert not orcid_format("(orcid)0000-0002-2771-934X", strict=False)
+    with pytest.raises(
+        ValueError,
+        match=r"The given value '\(orcid\)0000-0002-2771-934X' is not a valid ORCID iD.",
+    ):
+        orcid_format("(orcid)0000-0002-2771-934X", strict=True)
+
+    # invalid layout
+    with pytest.raises(
+        ValueError,
+        match=r"`layout` must be one of {'full', 'compact', 'marc'}, got 'xyz'",
+    ):
+        orcid_format("(orcid)0000-0002-2771-9344", layout="xyz")  # ty: ignore
 
 
 def test_orcid_validate() -> None:

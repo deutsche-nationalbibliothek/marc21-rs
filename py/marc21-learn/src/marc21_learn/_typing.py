@@ -30,9 +30,17 @@ type IsniLayout = Literal[
     "marc",
 ]
 
+type OrcidLayout = Literal[
+    "full",
+    "compact",
+    "marc",
+]
+
+
 __all__ = [
     "IsbnElement",
     "IsbnVersion",
     "IsniLayout",
+    "OrcidLayout",
     "UnicodeForm",
 ]

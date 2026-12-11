@@ -40,11 +40,6 @@ fn _runtime(
     // DOI
     m.add_wrapped(wrap_pyfunction!(pid::doi_from_isbn))?;
 
-    // ORCID
-    m.add_wrapped(wrap_pyfunction!(pid::orcid_find))?;
-    m.add_wrapped(wrap_pyfunction!(pid::orcid_findall))?;
-    m.add_wrapped(wrap_pyfunction!(pid::orcid_validate))?;
-
     // ISBN
     m.add_wrapped(wrap_pyfunction!(pid::isbn_canonicalize))?;
     m.add_wrapped(wrap_pyfunction!(pid::isbn_find))?;
@@ -65,6 +60,12 @@ fn _runtime(
     m.add_wrapped(wrap_pyfunction!(pid::issn_findall))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_from_urn))?;
     m.add_wrapped(wrap_pyfunction!(pid::issn_validate))?;
+
+    // ORCID
+    m.add_wrapped(wrap_pyfunction!(pid::orcid_find))?;
+    m.add_wrapped(wrap_pyfunction!(pid::orcid_findall))?;
+    m.add_wrapped(wrap_pyfunction!(pid::orcid_format))?;
+    m.add_wrapped(wrap_pyfunction!(pid::orcid_validate))?;
 
     // URN
     m.add_wrapped(wrap_pyfunction!(pid::urn_from_isbn))?;
