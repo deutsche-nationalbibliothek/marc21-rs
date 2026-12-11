@@ -28,7 +28,7 @@ fn orcid_re() -> &'static Regex {
 /// be set to ``False``.
 ///
 /// The underlying regular expression only accepts ORCiDs that begin
-/// with one of the prefixes ``https://orcid.org``, ``ORCiD``, or ``(orcid)``.
+/// with one of the prefixes ``https://orcid.org``, ``ORCiD\s+``, or ``(orcid)``.
 /// The search is case-insensitive, and the check digit ``x`` is
 /// normalized to ``X``.
 ///
@@ -51,6 +51,11 @@ fn orcid_re() -> &'static Regex {
 /// -------
 /// Match | None
 ///     The first match, if any.
+///
+/// See Also
+/// --------
+/// orcid_findall : Find all non-overlapping ORCiDs in the given
+///     haystack.
 ///
 /// Examples
 /// --------
@@ -107,6 +112,92 @@ pub fn orcid_find(
     }
 
     Ok(None)
+}
+
+/// Find all non-overlapping ORCiDs in the given haystack.
+///
+/// This function searches for all non-averlapping ORCiDs in the given
+/// haystack. By default, all ORCiDs are validated (check digit
+/// verification); if invalid ORCiDs are to be included as well, the
+/// ``validate`` flag must be set to ``False``.
+///
+/// The underlying regular expression only accepts ORCiDs that begin
+/// with one of the prefixes ``https://orcid.org``, ``ORCiD\s+``, or ``(orcid)``.
+/// The search is case-insensitive, and the check digit ``x`` is
+/// normalized to ``X``.
+///
+/// .. versionadded:: 0.5.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// haystack : str
+///     The string to be searched.
+///
+/// validate : bool, default=True
+///     If set, the value found is verified to ensure that it is a
+///     formally valid ORCiD.
+///
+/// Returns
+/// -------
+/// list[Match]
+///     The list of all matches.
+///
+/// See Also
+/// --------
+/// orcid_find : Find the first ORCiD in the given haystack.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import orcid_findall
+/// >>>
+/// >>> haystack = "<a href=\"https://orcid.org/0009-0000-8366-9524\">ORCiD 0009-0000-8366-9524</a>"
+/// >>> result = orcid_findall(haystack)
+/// >>> assert len(result) == 2
+/// >>> result[0]
+/// Match(value: '0009-0000-8366-9524', start: 9, end: 46)
+/// >>> result[1]
+/// Match(value: '0009-0000-8366-9524', start: 48, end: 73)
+#[pyfunction]
+#[pyo3(signature = (haystack, *, validate = true))]
+pub fn orcid_findall(
+    haystack: &str,
+    validate: bool,
+) -> PyResult<Vec<PyMatch>> {
+    let mut result = vec![];
+
+    for caps in orcid_re().captures_iter(haystack) {
+        let group0 = caps.get(0).unwrap();
+        let group1 = caps.get(1).unwrap();
+        let group2 = caps.get(2).unwrap();
+        let group3 = caps.get(3).unwrap();
+        let group4 = caps.get(4).unwrap();
+
+        let value = format!(
+            "{}-{}-{}-{}",
+            group1.as_str(),
+            group2.as_str(),
+            group3.as_str(),
+            // If the case-insensitive match finds the check digit `x`,
+            // it is normalized to `X`.
+            group4.as_str().to_uppercase()
+        );
+
+        let r#match = PyMatch {
+            value,
+            start: group0.start(),
+            end: group0.end(),
+        };
+
+        if !validate || Orcid::from_str(&r#match.value).is_ok() {
+            result.push(r#match);
+        }
+    }
+
+    Ok(result)
 }
 
 /// Checks whether the value is a valid ORCID.
