@@ -1,5 +1,113 @@
+use std::str::FromStr;
+use std::sync::OnceLock;
+
 use isni::Orcid;
 use pyo3::prelude::*;
+use regex::Regex;
+
+use crate::PyMatch;
+
+fn orcid_re() -> &'static Regex {
+    static ORCID_RE: OnceLock<Regex> = OnceLock::new();
+
+    ORCID_RE.get_or_init(|| {
+        Regex::new(
+            r"(?ix)
+                (?:https:\/\/orcid\.org\/|ORCiD\s+|\(orcid\))
+                (\d{4})-?(\d{4})-?(\d{4})-?(\d{3}[\dX])",
+        )
+        .unwrap()
+    })
+}
+
+/// Find the first ORCiD in the given haystack.
+///
+/// This function searches for the first ORCiD in the given haystack. By
+/// default, the ORCiD is validated (check digit verification); if an
+/// invalid ORCiD are to be included as well, the ``validate`` flag must
+/// be set to ``False``.
+///
+/// The underlying regular expression only accepts ORCiDs that begin
+/// with one of the prefixes ``https://orcid.org``, ``ORCiD``, or ``(orcid)``.
+/// The search is case-insensitive, and the check digit ``x`` is
+/// normalized to ``X``.
+///
+/// .. versionadded:: 0.5.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// haystack : str
+///     The string to be searched.
+///
+/// validate : bool, default=True
+///     If set, the value found is verified to ensure that it is a
+///     formally valid ORCiD.
+///
+/// Returns
+/// -------
+/// Match | None
+///     The first match, if any.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import orcid_find
+/// >>>
+/// >>> orcid_find("ORCiD 0009-0000-8366-9524")
+/// Match(value: '0009-0000-8366-9524', start: 0, end: 25)
+/// >>> orcid_find("Donald Knuth: https://orcid.org/0009-0000-8366-9524")
+/// Match(value: '0009-0000-8366-9524', start: 14, end: 51)
+///
+/// The result can be converted to a string by using the ``__str__``
+/// interface:
+///
+/// >>> if (orcid:= orcid_find("(orcid)0009-0000-8366-9524")):
+/// ...     print(orcid)
+/// ...
+/// 0009-0000-8366-9524
+#[pyfunction]
+#[pyo3(signature = (haystack, *, validate = true))]
+pub fn orcid_find(
+    haystack: &str,
+    validate: bool,
+) -> PyResult<Option<PyMatch>> {
+    if let Some(caps) = orcid_re().captures(haystack) {
+        let group0 = caps.get(0).unwrap();
+        let group1 = caps.get(1).unwrap();
+        let group2 = caps.get(2).unwrap();
+        let group3 = caps.get(3).unwrap();
+        let group4 = caps.get(4).unwrap();
+
+        let value = format!(
+            "{}-{}-{}-{}",
+            group1.as_str(),
+            group2.as_str(),
+            group3.as_str(),
+            // If the case-insensitive match finds the check digit `x`,
+            // it is normalized to `X`.
+            group4.as_str().to_uppercase()
+        );
+
+        let r#match = PyMatch {
+            value,
+            start: group0.start(),
+            end: group0.end(),
+        };
+
+        if validate {
+            if let Ok(_orcid) = Orcid::from_str(&r#match.value) {
+                return Ok(Some(r#match));
+            }
+        } else {
+            return Ok(Some(r#match));
+        }
+    }
+
+    Ok(None)
+}
 
 /// Checks whether the value is a valid ORCID.
 ///
