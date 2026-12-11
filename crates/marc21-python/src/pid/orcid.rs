@@ -114,7 +114,7 @@ pub fn orcid_find(
     haystack: &str,
     validate: bool,
 ) -> PyResult<Option<PyMatch>> {
-    if let Some(caps) = orcid_re().captures(haystack) {
+    for caps in orcid_re().captures_iter(haystack) {
         let group0 = caps.get(0).unwrap();
         let group1 = caps.get(1).unwrap();
 
@@ -128,11 +128,7 @@ pub fn orcid_find(
             end: group0.end(),
         };
 
-        if validate {
-            if let Ok(_orcid) = Orcid::from_str(&r#match.value) {
-                return Ok(Some(r#match));
-            }
-        } else {
+        if !validate || Orcid::from_str(&r#match.value).is_ok() {
             return Ok(Some(r#match));
         }
     }
