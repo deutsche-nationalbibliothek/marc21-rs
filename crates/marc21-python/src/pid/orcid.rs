@@ -15,8 +15,12 @@ fn orcid_re() -> &'static Regex {
     ORCID_RE.get_or_init(|| {
         Regex::new(
             r"(?ix)
-                (?:https:\/\/orcid\.org\/|ORCiD\s+|\(orcid\))
-                (\d{4})-?(\d{4})-?(\d{4})-?(\d{3}[\dX])",
+                (?:https:\/\/orcid\.org/|\(orcid\))
+                (
+                    0000-000(?:1-[5-9]|2-\d|3-[0-5])\d{3}-\d{3}[\dX]
+                  | 0009-00[01]\d-\d{4}-\d{3}[\dX]
+                )
+            ",
         )
         .unwrap()
     })
@@ -59,9 +63,9 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
 /// flag must be set to ``False``.
 ///
 /// The underlying regular expression only accepts ORCID iDs that begin
-/// with one of the prefixes ``https://orcid.org``, ``ORCiD\s+``, or ``(orcid)``.
-/// The search is case-insensitive, and the check digit ``x`` is
-/// normalized to ``X``.
+/// with one of the prefixes ``https://orcid.org`` or ``(orcid)``. The
+/// search is case-insensitive, and the check digit ``x`` is normalized
+/// to ``X``.
 ///
 /// .. versionadded:: 0.5.0
 ///
@@ -92,10 +96,10 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
 /// --------
 /// >>> from marc21_learn.pid import orcid_find
 /// >>>
-/// >>> orcid_find("ORCiD 0009-0000-8366-9524")
-/// Match(value: '0009-0000-8366-9524', start: 0, end: 25)
 /// >>> orcid_find("Donald Knuth: https://orcid.org/0009-0000-8366-9524")
 /// Match(value: '0009-0000-8366-9524', start: 14, end: 51)
+/// >>> orcid_find("(orcid)0009-0000-8366-9524")
+/// Match(value: '0009-0000-8366-9524', start: 0, end: 26)
 ///
 /// The result can be converted to a string by using the ``__str__``
 /// interface:
@@ -113,19 +117,10 @@ pub fn orcid_find(
     if let Some(caps) = orcid_re().captures(haystack) {
         let group0 = caps.get(0).unwrap();
         let group1 = caps.get(1).unwrap();
-        let group2 = caps.get(2).unwrap();
-        let group3 = caps.get(3).unwrap();
-        let group4 = caps.get(4).unwrap();
 
-        let value = format!(
-            "{}-{}-{}-{}",
-            group1.as_str(),
-            group2.as_str(),
-            group3.as_str(),
-            // If the case-insensitive match finds the check digit `x`,
-            // it is normalized to `X`.
-            group4.as_str().to_uppercase()
-        );
+        // If the case-insensitive match finds the check digit `x`,
+        // it is normalized to `X`.
+        let value = group1.as_str().to_uppercase();
 
         let r#match = PyMatch {
             value,
@@ -153,9 +148,9 @@ pub fn orcid_find(
 /// ``validate`` flag must be set to ``False``.
 ///
 /// The underlying regular expression only accepts ORCID iDs that begin
-/// with one of the prefixes ``https://orcid.org``, ``ORCiD\s+``, or ``(orcid)``.
-/// The search is case-insensitive, and the check digit ``x`` is
-/// normalized to ``X``.
+/// with one of the prefixes ``https://orcid.org`` or ``(orcid)``. The
+/// search is case-insensitive, and the check digit ``x`` is normalized
+/// to ``X``.
 ///
 /// .. versionadded:: 0.5.0
 ///
@@ -185,13 +180,13 @@ pub fn orcid_find(
 /// --------
 /// >>> from marc21_learn.pid import orcid_findall
 /// >>>
-/// >>> haystack = "<a href=\"https://orcid.org/0009-0000-8366-9524\">ORCiD 0009-0000-8366-9524</a>"
+/// >>> haystack = "<a href=\"https://orcid.org/0009-0000-8366-9524\">(orcid)0009-0000-8366-9524</a>"
 /// >>> result = orcid_findall(haystack)
 /// >>> assert len(result) == 2
 /// >>> result[0]
 /// Match(value: '0009-0000-8366-9524', start: 9, end: 46)
 /// >>> result[1]
-/// Match(value: '0009-0000-8366-9524', start: 48, end: 73)
+/// Match(value: '0009-0000-8366-9524', start: 48, end: 74)
 #[pyfunction]
 #[pyo3(signature = (haystack, *, validate = true))]
 pub fn orcid_findall(
@@ -203,19 +198,10 @@ pub fn orcid_findall(
     for caps in orcid_re().captures_iter(haystack) {
         let group0 = caps.get(0).unwrap();
         let group1 = caps.get(1).unwrap();
-        let group2 = caps.get(2).unwrap();
-        let group3 = caps.get(3).unwrap();
-        let group4 = caps.get(4).unwrap();
 
-        let value = format!(
-            "{}-{}-{}-{}",
-            group1.as_str(),
-            group2.as_str(),
-            group3.as_str(),
-            // If the case-insensitive match finds the check digit `x`,
-            // it is normalized to `X`.
-            group4.as_str().to_uppercase()
-        );
+        // If the case-insensitive match finds the check digit `x`,
+        // it is normalized to `X`.
+        let value = group1.as_str().to_uppercase();
 
         let r#match = PyMatch {
             value,

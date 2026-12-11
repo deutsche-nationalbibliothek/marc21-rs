@@ -14,13 +14,6 @@ from marc21_learn.pid import (
 
 def test_orcid_find() -> None:
     """Tests the `orcid_find` function."""
-    match = orcid_find("ORCiD 0009-0000-8366-9524")
-    assert isinstance(match, Match)
-    assert match.value == "0009-0000-8366-9524"
-    assert str(match) == "0009-0000-8366-9524"
-    assert match.start == 0
-    assert match.end == 25
-
     match = orcid_find("https://orcid.org/0009-0000-8366-9524")
     assert isinstance(match, Match)
     assert match.value == "0009-0000-8366-9524"
@@ -55,7 +48,7 @@ def test_orcid_findall() -> None:
     assert matches[0].end == 26
 
     matches = orcid_findall(
-        '<a href="https://orcid.org/0009-0000-8366-9524">ORCiD 0009-0000-8366-9524</a>',
+        '<a href="https://orcid.org/0009-0000-8366-9524">(orcid)0009-0000-8366-9524</a>',
     )
     assert len(matches) == 2
 
@@ -65,7 +58,7 @@ def test_orcid_findall() -> None:
 
     assert matches[1].value == "0009-0000-8366-9524"
     assert matches[1].start == 48
-    assert matches[1].end == 73
+    assert matches[1].end == 74
 
     # validate flag
     matches = orcid_findall("(orcid)0009-0000-8366-9524", validate=True)
