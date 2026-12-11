@@ -369,7 +369,7 @@ pub fn isbn_find(
     haystack: &str,
     validate: bool,
 ) -> PyResult<Option<PyMatch>> {
-    if let Some(caps) = isbn_re().captures(haystack) {
+    for caps in isbn_re().captures_iter(haystack) {
         debug_assert_eq!(caps.len(), 2);
 
         let group1 = caps.get(1).unwrap();
@@ -379,11 +379,7 @@ pub fn isbn_find(
             end: group1.end(),
         };
 
-        if validate {
-            if let Ok(_isbn) = Isbn::from_str(&r#match.value) {
-                return Ok(Some(r#match));
-            }
-        } else {
+        if !validate || Isbn::from_str(&r#match.value).is_ok() {
             return Ok(Some(r#match));
         }
     }

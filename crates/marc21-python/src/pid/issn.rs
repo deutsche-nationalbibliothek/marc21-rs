@@ -125,7 +125,7 @@ pub fn issn_find(
     haystack: &str,
     validate: bool,
 ) -> PyResult<Option<PyMatch>> {
-    if let Some(caps) = issn_re().captures(haystack) {
+    for caps in issn_re().captures_iter(haystack) {
         debug_assert_eq!(caps.len(), 4);
 
         let group1 = caps.get(1).unwrap();
@@ -137,11 +137,7 @@ pub fn issn_find(
             end: group3.end(),
         };
 
-        if validate {
-            if Issn::new(&r#match.value).is_ok() {
-                return Ok(Some(r#match));
-            }
-        } else {
+        if !validate || Issn::new(&r#match.value).is_ok() {
             return Ok(Some(r#match));
         }
     }
