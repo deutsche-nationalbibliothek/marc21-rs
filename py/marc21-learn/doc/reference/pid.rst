@@ -64,6 +64,7 @@ Open Researcher and Contributor ID (ORCID)
 	orcid_find
 	orcid_findall
 	orcid_format
+	orcid_re
 	orcid_validate
 
 Uniform Resource Name (URN)

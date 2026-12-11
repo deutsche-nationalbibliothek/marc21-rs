@@ -7,6 +7,7 @@ from marc21_learn.pid import (
     orcid_find,
     orcid_findall,
     orcid_format,
+    orcid_re,
     orcid_validate,
 )
 
@@ -105,6 +106,19 @@ def test_orcid_format() -> None:
         match=r"`layout` must be one of {'full', 'compact', 'marc'}, got 'xyz'",
     ):
         orcid_format("(orcid)0000-0002-2771-9344", layout="xyz")  # ty: ignore
+
+
+def test_orcid_re() -> None:
+    """Tests the `orcid_re` function."""
+    pattern = orcid_re()
+
+    match = pattern.fullmatch("https://orcid.org/0000-0002-2771-9344")
+    assert match.group("orcid") == "0000-0002-2771-9344"
+    assert match.group("prefix") == "https://orcid.org/"
+
+    match = pattern.fullmatch("(orcid)0000-0002-2771-9344")
+    assert match.group("orcid") == "0000-0002-2771-9344"
+    assert match.group("prefix") == "(orcid)"
 
 
 def test_orcid_validate() -> None:
