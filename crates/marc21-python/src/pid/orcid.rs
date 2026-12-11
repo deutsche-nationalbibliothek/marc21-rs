@@ -51,14 +51,14 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
     }
 }
 
-/// Find the first ORCiD in the given haystack.
+/// Find the first ORCID iD in the given haystack.
 ///
-/// This function searches for the first ORCiD in the given haystack. By
-/// default, the ORCiD is validated (check digit verification); if an
-/// invalid ORCiD are to be included as well, the ``validate`` flag must
-/// be set to ``False``.
+/// This function searches for the first ORCID iD in the given haystack.
+/// By default, the ORCID iD is validated (check digit verification); if
+/// an invalid ORCID iD is to be included as well, the ``validate``
+/// flag must be set to ``False``.
 ///
-/// The underlying regular expression only accepts ORCiDs that begin
+/// The underlying regular expression only accepts ORCID iDs that begin
 /// with one of the prefixes ``https://orcid.org``, ``ORCiD\s+``, or ``(orcid)``.
 /// The search is case-insensitive, and the check digit ``x`` is
 /// normalized to ``X``.
@@ -76,7 +76,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
 ///
 /// validate : bool, default=True
 ///     If set, the value found is verified to ensure that it is a
-///     formally valid ORCiD.
+///     formally valid ORCID iD.
 ///
 /// Returns
 /// -------
@@ -85,7 +85,7 @@ impl<'a, 'py> FromPyObject<'a, 'py> for Layout {
 ///
 /// See Also
 /// --------
-/// orcid_findall : Find all non-overlapping ORCiDs in the given
+/// orcid_findall : Find all non-overlapping ORCID iDs in the given
 ///     haystack.
 ///
 /// Examples
@@ -145,14 +145,14 @@ pub fn orcid_find(
     Ok(None)
 }
 
-/// Find all non-overlapping ORCiDs in the given haystack.
+/// Find all non-overlapping ORCID iDs in the given haystack.
 ///
-/// This function searches for all non-averlapping ORCiDs in the given
-/// haystack. By default, all ORCiDs are validated (check digit
+/// This function searches for all non-averlapping ORCID iDs in the
+/// given haystack. By default, all ORCID iDs are validated (check digit
 /// verification); if invalid ORCiDs are to be included as well, the
 /// ``validate`` flag must be set to ``False``.
 ///
-/// The underlying regular expression only accepts ORCiDs that begin
+/// The underlying regular expression only accepts ORCID iDs that begin
 /// with one of the prefixes ``https://orcid.org``, ``ORCiD\s+``, or ``(orcid)``.
 /// The search is case-insensitive, and the check digit ``x`` is
 /// normalized to ``X``.
@@ -170,7 +170,7 @@ pub fn orcid_find(
 ///
 /// validate : bool, default=True
 ///     If set, the value found is verified to ensure that it is a
-///     formally valid ORCiD.
+///     formally valid ORCID iD.
 ///
 /// Returns
 /// -------
@@ -179,7 +179,7 @@ pub fn orcid_find(
 ///
 /// See Also
 /// --------
-/// orcid_find : Find the first ORCiD in the given haystack.
+/// orcid_find : Find the first ORCID iD in the given haystack.
 ///
 /// Examples
 /// --------
@@ -302,13 +302,13 @@ pub fn orcid_format(
     }))
 }
 
-/// Checks whether the value is a valid ORCID.
+/// Checks whether the value is a valid ORCID iD.
 ///
 /// This function checks whether the specified value is a formally valid
 /// `Open Researcher and Contributor ID`_ (ORCID). The validation fails
-/// if the ORCID does not match one of the following formats, the check
-/// digit is incorrect, or the ORCID falls outside the ISNI ranges in
-/// which ORCIDs are allocated.
+/// if the ORCID iD does not match one of the following formats, the
+/// check digit is incorrect, or the ORCID iD falls outside the ISNI
+/// ranges in which ORCIDs are allocated.
 ///
 /// * `NNNN-NNNN-NNNN-NNNC` (hyphenated)
 /// * `https://orcid.org/NNNNNNNNNNNNNNNC` (URL)
