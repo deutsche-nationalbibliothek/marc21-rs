@@ -37,31 +37,31 @@ pub(crate) struct Filter {
     /// Ignores all records that are *not* explicitly listed in one of
     /// the allow lists.
     ///
-    /// Allow lists in CSV format (*.csv, *.csv.gz) and plain text
-    /// format (*.txt, *.txt.gz) are supported. Unless otherwise
-    /// specified (`--filter-list-source`), the values from the allow
-    /// lists are compared against the control number from control
-    /// field 001. When processing CSV files, the column labeled `cn`
-    /// is selected by default for reading the values. A different
-    /// column name can be specified using the `--filter-list-column`
-    /// option. Note that, if the allow list is empty, all records are
-    /// blocked. With more than one allow list, the filter list is made
-    /// up of all partial lists.
+    /// Allow lists in CSV format (*.csv) and plain text format (*.txt)
+    /// are supported, optionally compressed with Gzip (*.gz) or
+    /// Zstandard (*.zst). Unless otherwise specified
+    /// (`--filter-list-source`), the values from the allow lists are
+    /// compared against the control number from control field 001. When
+    /// processing CSV files, the column labeled `cn` is selected by
+    /// default for reading the values. A different column name can be
+    /// specified using the `--filter-list-column` option. Note that, if
+    /// the allow list is empty, all records are blocked. With more than
+    /// one allow list, the filter list is made up of all partial lists.
     #[arg(long = "allow-list", short = 'A', value_name = "filename")]
     allow: Vec<PathBuf>,
 
     /// Ignores all records that are listed in one of the deny lists.
     ///
-    /// Deny lists in CSV format (*.csv, *.csv.gz) and plain text
-    /// format (*.txt, *.txt.gz) are supported. Unless otherwise
-    /// specified (`--filter-list-source`), the values from the allow
-    /// lists are compared against the control number from control
-    /// field 001. When processing CSV files, the column labeled `cn`
-    /// is selected by default for reading the values. A different
-    /// column name can be specified using the `--filter-list-column`
-    /// option. Note that, if the deny list is empty, no records are
-    /// discarded. With more than one deny list, the filter list is
-    /// made up of all partial lists.
+    /// Deny lists in CSV format (*.csv) and plain text format (*.txt)
+    /// are supported, optionally compressed with Gzip (*.gz) or
+    /// Zstandard (*.zst). Unless otherwise specified
+    /// (`--filter-list-source`), the values from the allow lists are
+    /// compared against the control number from control field 001. When
+    /// processing CSV files, the column labeled `cn` is selected by
+    /// default for reading the values. A different column name can be
+    /// specified using the `--filter-list-column` option. Note that, if
+    /// the deny list is empty, no records are discarded. With more than
+    /// one deny list, the filter list is made up of all partial lists.
     #[arg(long = "deny-list", short = 'D', value_name = "filename")]
     deny: Vec<PathBuf>,
 

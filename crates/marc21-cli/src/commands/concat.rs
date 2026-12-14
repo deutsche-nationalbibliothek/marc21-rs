@@ -9,8 +9,9 @@ use crate::prelude::*;
 pub(crate) struct Concat {
     /// Append to the given file, do not overwrite.
     ///
-    /// This option is not supported when writing to Gzip compressed
-    /// output. When writing to `stdout` this flag is ignored.
+    /// This option is not supported when writing to compressed (Gzip or
+    /// Zstandard) output. When writing to `stdout` this flag is
+    /// ignored.
     #[arg(long, short)]
     append: bool,
 

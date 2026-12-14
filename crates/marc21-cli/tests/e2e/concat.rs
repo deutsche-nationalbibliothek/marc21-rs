@@ -234,7 +234,7 @@ fn concat_append() -> TestResult {
     Ok(())
 }
 
-compression_tests!(concat_append_compressed: gzip);
+compression_tests!(concat_append_compressed: gzip, zstd);
 
 fn concat_append_compressed(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
@@ -265,7 +265,14 @@ fn concat_compression_levels() -> TestResult {
     let temp_dir = TempDir::new()?;
     let expected = fs::read(data_dir().join("ada.mrc"))?;
 
-    let cases = [(Compression::Gzip, "0"), (Compression::Gzip, "9")];
+    let cases = [
+        (Compression::Gzip, "0"),
+        (Compression::Gzip, "9"),
+        (Compression::Zstd, "-131072"),
+        (Compression::Zstd, "-5"),
+        (Compression::Zstd, "0"),
+        (Compression::Zstd, "19"),
+    ];
 
     for (compression, level) in cases {
         let output = temp_dir.child(compressed("out.mrc", compression));
@@ -286,6 +293,47 @@ fn concat_compression_levels() -> TestResult {
         let actual = read_decompressed(output.path())?;
         assert_eq!(actual, expected, "{compression}, level {level}");
     }
+
+    temp_dir.close()?;
+    Ok(())
+}
+
+#[test]
+fn concat_invalid_compression_level() -> TestResult {
+    let temp_dir = TempDir::new()?;
+
+    // A valid Zstandard level, but not a valid Gzip level.
+    let output = temp_dir.child("out.mrc.gz");
+    let mut cmd = marc21_cmd();
+    let assert = cmd
+        .args(["concat", "--compression", "10"])
+        .arg(data_dir().join("ada.mrc"))
+        .args(["-o", output.to_str().unwrap()])
+        .assert();
+
+    assert
+        .failure()
+        .code(1)
+        .stdout(predicates::str::is_empty())
+        .stderr(predicates::str::starts_with(
+            "error: invalid Gzip compression level 10 (supported \
+             levels: 0..=9)",
+        ));
+
+    // Out of range for every compression format.
+    let output = temp_dir.child("out.mrc.zst");
+    let mut cmd = marc21_cmd();
+    let assert = cmd
+        .args(["concat", "--compression", "23"])
+        .arg(data_dir().join("ada.mrc"))
+        .args(["-o", output.to_str().unwrap()])
+        .assert();
+
+    assert
+        .failure()
+        .code(2)
+        .stdout(predicates::str::is_empty())
+        .stderr(predicates::str::contains("23 is not in -131072..=22"));
 
     temp_dir.close()?;
     Ok(())

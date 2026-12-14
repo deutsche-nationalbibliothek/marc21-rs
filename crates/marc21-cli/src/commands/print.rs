@@ -109,8 +109,8 @@ pub(crate) struct Print {
     /// Choose between the standard output format (`default`) and the
     /// Mnemonic MARC Text File Format (`mnemonic`). If no explicit
     /// selection is made, the `mnemonic` format is used for file
-    /// extensions `.mrk` and `.mrk.gz`; otherwise, the output is in
-    /// the standard format.
+    /// extensions `.mrk`, `.mrk.gz` and `.mrk.zst`; otherwise, the
+    /// output is in the standard format.
     #[arg(long, value_name = "format")]
     format: Option<Format>,
 

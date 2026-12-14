@@ -23,10 +23,10 @@ use crate::utils::Writer;
 /// values of a record will be removed automatically.
 #[derive(Debug, clap::Parser)]
 pub(crate) struct Partition {
-    /// A template for naming the individual partitions. The
-    /// placeholder `{}` is replaced by the value of the path
-    /// expression. If the template ends with the suffix `.gz`, the
-    /// partitions are compressed in Gzip format.
+    /// A template for naming the individual partitions. The placeholder
+    /// `{}` is replaced by the value of the path expression. If the
+    /// template ends with the suffix `.gz` or `.zst`, the partitions
+    /// are compressed in Gzip or Zstandard format, respectively.
     #[arg(long, short, value_name = "template")]
     template: Option<String>,
 

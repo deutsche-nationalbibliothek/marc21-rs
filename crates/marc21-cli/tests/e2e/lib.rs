@@ -1,12 +1,12 @@
 /// Runs a test function `fn $name(compression: Compression) ->
 /// TestResult` once per compression format, as the tests
-/// `$name::{none, gzip}`.
+/// `$name::{none, gzip, zstd}`.
 ///
 /// A subset of the formats can be selected explicitly, for example
-/// `compression_tests!(concat_append_compressed: gzip)`.
+/// `compression_tests!(concat_append_compressed: gzip, zstd)`.
 macro_rules! compression_tests {
     ($($name:ident),+ $(,)?) => {
-        $(compression_tests!($name: none, gzip);)+
+        $(compression_tests!($name: none, gzip, zstd);)+
     };
     ($name:ident: $($format:ident),+ $(,)?) => {
         mod $name {
@@ -18,6 +18,9 @@ macro_rules! compression_tests {
     };
     (@test $name:ident gzip) => {
         compression_tests!(@test $name gzip Gzip);
+    };
+    (@test $name:ident zstd) => {
+        compression_tests!(@test $name zstd Zstd);
     };
     (@test $name:ident $format:ident $variant:ident) => {
         #[test]
@@ -61,6 +64,9 @@ pub(crate) mod prelude {
     pub(crate) use marc21::io::Compression;
     use marc21::io::Decoder;
     pub(crate) use predicates::prelude::PredicateBooleanExt;
+
+    // `compression_tests!` must cover every compression format.
+    const _: () = assert!(Compression::ALL.len() == 3);
 
     pub(crate) type TestResult = anyhow::Result<()>;
 

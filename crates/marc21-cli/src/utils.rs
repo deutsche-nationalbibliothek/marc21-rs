@@ -25,10 +25,10 @@ pub(crate) fn sha256(record: &ByteRecord) -> io::Result<Vec<u8>> {
 }
 
 /// Returns `true` if the file name of `path` has the extension `ext`,
-/// ignoring a trailing compression extension like `.gz`.
+/// ignoring a trailing compression extension like `.gz` or `.zst`.
 ///
-/// For example, `out.tsv` and `out.tsv.gz` both have the extension
-/// `tsv`.
+/// For example, `out.tsv`, `out.tsv.gz` and `out.tsv.zst` all have the
+/// extension `tsv`.
 pub(crate) fn has_extension<P: AsRef<Path>>(
     path: P,
     ext: &str,
