@@ -112,12 +112,15 @@ impl Dedup {
                                 .map(|cn| cn.to_vec()),
                         };
 
-                        if let Some(key) = key
-                            && !seen.contains(&key)
-                        {
-                            record.write_to(&mut output)?;
-                            seen.insert(key);
+                        let Some(key) = key else {
+                            continue;
+                        };
+
+                        if !seen.insert(key) {
+                            continue;
                         }
+
+                        record.write_to(&mut output)?;
 
                         count += 1;
                         if self.filter_opts.limit == count {
