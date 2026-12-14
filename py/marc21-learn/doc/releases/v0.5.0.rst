@@ -1,0 +1,37 @@
+:html_theme.sidebar_secondary.remove: true
+
+==================
+marc21-learn 0.5.0
+==================
+
+*Release date: December 14, 2026.*
+
+In version ``0.5.0``, two new groups of functions are added to
+the :py:mod:`marc21_learn.pid` module:
+
+International Standard Name Identifier (ISNI)
+---------------------------------------------
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+
+	isni_find
+	isni_findall
+	isni_format
+	isni_from_urn
+	isni_re
+	isni_validate
+
+Open Researcher and Contributor ID (ORCID)
+------------------------------------------
+
+.. currentmodule:: marc21_learn.pid
+.. autosummary::
+
+	orcid_find
+	orcid_findall
+	orcid_format
+	orcid_re
+	orcid_validate
+
+
