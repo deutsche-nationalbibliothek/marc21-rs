@@ -9,7 +9,7 @@ authors = [{ name = "Nico Wagner", email = "n.wagner@dnb.de" }]
 requires-python = ">=3.14"
 
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 3 - Alpha",
   "Environment :: Console",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: European Union Public Licence 1.2 (EUPL 1.2)",
