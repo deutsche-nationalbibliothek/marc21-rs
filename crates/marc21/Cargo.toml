@@ -14,11 +14,12 @@ rust-version.workspace = true
 edition.workspace = true
 
 [features]
-default = ["performant"]
+default = ["performant", "zstd"]
 perf-inline = []
 performant = ["winnow/simd", "perf-inline"]
 serde = ["dep:serde"]
 unstable = []
+zstd = ["dep:mzstd"]
 
 [dependencies]
 aho-corasick = { workspace = true }
@@ -27,6 +28,7 @@ bstr = { workspace = true, features = [
   "alloc",
 ], default-features = false }
 flate2 = { workspace = true, features = ["zlib-rs"], default-features = false }
+mzstd = { workspace = true, optional = true }
 regex = { workspace = true }
 serde = { workspace = true, optional = true }
 strsim = { workspace = true }

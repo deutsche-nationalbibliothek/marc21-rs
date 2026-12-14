@@ -6,6 +6,8 @@ use std::ops::RangeInclusive;
 use std::path::Path;
 
 mod gzip;
+#[cfg(feature = "zstd")]
+mod zstd;
 
 /// A compression format, usually derived from a file extension.
 #[derive(Debug, Default, Clone, Copy, PartialEq, Eq, Hash)]
@@ -16,11 +18,14 @@ pub enum Compression {
     None,
     /// Gzip (`*.gz`).
     Gzip,
+    /// Zstandard (`*.zst`). Reading and writing it requires the `zstd`
+    /// feature (enabled by default).
+    Zstd,
 }
 
 impl Compression {
     /// All supported compression formats, including [`Self::None`].
-    pub const ALL: &[Self] = &[Self::None, Self::Gzip];
+    pub const ALL: &[Self] = &[Self::None, Self::Gzip, Self::Zstd];
 
     /// Determines the compression format from the extension of `path`.
     ///
@@ -36,6 +41,10 @@ impl Compression {
     /// assert_eq!(
     ///     Compression::from_path("ada.mrc.gz"),
     ///     Compression::Gzip
+    /// );
+    /// assert_eq!(
+    ///     Compression::from_path("ada.mrc.zst"),
+    ///     Compression::Zstd
     /// );
     /// ```
     pub fn from_path<P: AsRef<Path>>(path: P) -> Self {
@@ -58,11 +67,13 @@ impl Compression {
     ///
     /// assert_eq!(Compression::None.extension(), None);
     /// assert_eq!(Compression::Gzip.extension(), Some("gz"));
+    /// assert_eq!(Compression::Zstd.extension(), Some("zst"));
     /// ```
     pub fn extension(self) -> Option<&'static str> {
         match self {
             Self::None => None,
             Self::Gzip => Some("gz"),
+            Self::Zstd => Some("zst"),
         }
     }
 }
@@ -72,6 +83,7 @@ impl Display for Compression {
         f.write_str(match self {
             Self::None => "uncompressed",
             Self::Gzip => "Gzip",
+            Self::Zstd => "Zstandard",
         })
     }
 }
@@ -103,17 +115,30 @@ pub struct Decoder<R: Read>(DecoderKind<R>);
 enum DecoderKind<R: Read> {
     None(R),
     Gzip(Box<gzip::Decoder<R>>),
+    #[cfg(feature = "zstd")]
+    Zstd(Box<zstd::Decoder<R>>),
 }
 
 impl<R: Read> Decoder<R> {
     /// Creates a new decoder, which decompresses data read from `inner`
     /// in the given compression format.
+    ///
+    /// # Errors
+    ///
+    /// Fails with [`io::ErrorKind::Unsupported`] if the compression
+    /// format isn't enabled (see [`Compression::Zstd`]).
     pub fn new(inner: R, compression: Compression) -> io::Result<Self> {
         Ok(Self(match compression {
             Compression::None => DecoderKind::None(inner),
             Compression::Gzip => {
                 DecoderKind::Gzip(Box::new(gzip::decoder(inner)?))
             }
+            #[cfg(feature = "zstd")]
+            Compression::Zstd => {
+                DecoderKind::Zstd(Box::new(zstd::decoder(inner)?))
+            }
+            #[cfg(not(feature = "zstd"))]
+            Compression::Zstd => return Err(zstd_disabled()),
         }))
     }
 }
@@ -123,6 +148,8 @@ impl<R: Read> Read for Decoder<R> {
         match &mut self.0 {
             DecoderKind::None(rdr) => rdr.read(buf),
             DecoderKind::Gzip(rdr) => rdr.read(buf),
+            #[cfg(feature = "zstd")]
+            DecoderKind::Zstd(rdr) => rdr.read(buf),
         }
     }
 }
@@ -160,6 +187,8 @@ pub struct Encoder<W: Write>(Option<EncoderKind<W>>);
 enum EncoderKind<W: Write> {
     None(W),
     Gzip(Box<gzip::Encoder<W>>),
+    #[cfg(feature = "zstd")]
+    Zstd(Box<zstd::Encoder<W>>),
 }
 
 impl<W: Write> Encoder<W> {
@@ -167,14 +196,18 @@ impl<W: Write> Encoder<W> {
     /// in the given compression format into `inner`.
     ///
     /// The meaning of the compression `level` depends on the format:
-    /// Gzip supports the levels `0..=9` (default `6`). If `level` is
-    /// `None`, the default level of the format is used. The level is
-    /// ignored if there is no compression.
+    /// Gzip supports the levels `0..=9` (default `6`), Zstandard
+    /// supports `-131072..=22` (default `3`, also selected by `0`),
+    /// with negative levels trading compression ratio for speed. If
+    /// `level` is `None`, the default level of the format is used. The
+    /// level is ignored if there is no compression.
     ///
     /// # Errors
     ///
     /// Fails with [`io::ErrorKind::InvalidInput`] if the level isn't
-    /// supported by the format.
+    /// supported by the format, or with [`io::ErrorKind::Unsupported`]
+    /// if the compression format isn't enabled (see
+    /// [`Compression::Zstd`]).
     pub fn new(
         inner: W,
         compression: Compression,
@@ -185,6 +218,12 @@ impl<W: Write> Encoder<W> {
             Compression::Gzip => EncoderKind::Gzip(Box::new(
                 gzip::encoder(inner, level)?,
             )),
+            #[cfg(feature = "zstd")]
+            Compression::Zstd => EncoderKind::Zstd(Box::new(
+                zstd::encoder(inner, level)?,
+            )),
+            #[cfg(not(feature = "zstd"))]
+            Compression::Zstd => return Err(zstd_disabled()),
         };
 
         Ok(Self(Some(kind)))
@@ -196,6 +235,8 @@ impl<W: Write> Encoder<W> {
         match self.kind() {
             EncoderKind::None(wtr) => wtr.flush(),
             EncoderKind::Gzip(wtr) => wtr.try_finish(),
+            #[cfg(feature = "zstd")]
+            EncoderKind::Zstd(wtr) => wtr.try_finish(),
         }
     }
 
@@ -209,6 +250,8 @@ impl<W: Write> Encoder<W> {
         match self.0.take().expect("encoder is not finished yet") {
             EncoderKind::None(wtr) => Ok(wtr),
             EncoderKind::Gzip(wtr) => (*wtr).finish(),
+            #[cfg(feature = "zstd")]
+            EncoderKind::Zstd(wtr) => (*wtr).finish(),
         }
     }
 
@@ -222,6 +265,8 @@ impl<W: Write> Write for Encoder<W> {
         match self.kind() {
             EncoderKind::None(wtr) => wtr.write(buf),
             EncoderKind::Gzip(wtr) => wtr.write(buf),
+            #[cfg(feature = "zstd")]
+            EncoderKind::Zstd(wtr) => wtr.write(buf),
         }
     }
 
@@ -229,6 +274,8 @@ impl<W: Write> Write for Encoder<W> {
         match self.kind() {
             EncoderKind::None(wtr) => wtr.flush(),
             EncoderKind::Gzip(wtr) => wtr.flush(),
+            #[cfg(feature = "zstd")]
+            EncoderKind::Zstd(wtr) => wtr.flush(),
         }
     }
 }
@@ -255,5 +302,16 @@ fn invalid_level(
             supported.start(),
             supported.end()
         ),
+    )
+}
+
+/// Returns the error for Zstandard (de-)compression without the `zstd`
+/// feature.
+#[cfg(not(feature = "zstd"))]
+fn zstd_disabled() -> io::Error {
+    io::Error::new(
+        io::ErrorKind::Unsupported,
+        "Zstandard compression is not supported (the `zstd` feature of \
+         marc21 is disabled)",
     )
 }

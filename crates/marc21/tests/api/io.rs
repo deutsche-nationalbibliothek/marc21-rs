@@ -8,7 +8,9 @@ use marc21::prelude::*;
 use crate::prelude::*;
 
 /// Test data files that exist uncompressed and in every compression
-/// format.
+/// format. The compressed files were written by the respective
+/// reference tool (`gzip`, `zstd`), so these tests check the decoders
+/// against them.
 const FILES: [&str; 8] = [
     "ada.mrc",
     "ada.mrk",
@@ -19,6 +21,12 @@ const FILES: [&str; 8] = [
     "DUMP.mrc",
     "kla.mrc",
 ];
+
+/// The compression formats enabled by the crate features.
+#[cfg(feature = "zstd")]
+const ENABLED: &[Compression] = Compression::ALL;
+#[cfg(not(feature = "zstd"))]
+const ENABLED: &[Compression] = &[Compression::None, Compression::Gzip];
 
 fn data_file(name: &str, compression: Compression) -> PathBuf {
     let mut path = format!("tests/data/{name}");
@@ -52,8 +60,11 @@ fn encode(
 fn compression_from_path() {
     assert_eq!(Compression::from_path("a.mrc"), Compression::None);
     assert_eq!(Compression::from_path("a.mrc.gz"), Compression::Gzip);
+    assert_eq!(Compression::from_path("a.mrc.zst"), Compression::Zstd);
     assert_eq!(Compression::from_path("dir.gz/a"), Compression::None);
+    assert_eq!(Compression::from_path("dir.zst/a"), Compression::None);
     assert_eq!(Compression::from_path("gz"), Compression::None);
+    assert_eq!(Compression::from_path("zst"), Compression::None);
     assert_eq!(Compression::from_path("-"), Compression::None);
 }
 
@@ -62,7 +73,7 @@ fn decoder_reads_all_formats() -> TestResult {
     for name in FILES {
         let expected = fs::read(data_file(name, Compression::None))?;
 
-        for &compression in Compression::ALL {
+        for &compression in ENABLED {
             let path = data_file(name, compression);
             let mut actual = Vec::new();
             Decoder::new(
@@ -80,7 +91,7 @@ fn decoder_reads_all_formats() -> TestResult {
 
 #[test]
 fn reader_from_path_decompresses() -> TestResult {
-    for &compression in Compression::ALL {
+    for &compression in ENABLED {
         let mut reader =
             MarcReadOptions::default().try_into_reader_from_path(
                 data_file("ada.mrc", compression),
@@ -100,8 +111,25 @@ fn reader_from_path_decompresses() -> TestResult {
 }
 
 #[test]
+#[cfg(feature = "zstd")]
+fn zstd_decoder_reads_concatenated_frames() -> TestResult {
+    let ada = fs::read(data_file("ada.mrc", Compression::Zstd))?;
+    let kla = fs::read(data_file("kla.mrc", Compression::Zstd))?;
+
+    let mut expected =
+        fs::read(data_file("ada.mrc", Compression::None))?;
+    expected.extend(fs::read(data_file("kla.mrc", Compression::None))?);
+
+    assert_eq!(
+        decode(&[ada, kla].concat(), Compression::Zstd)?,
+        expected
+    );
+    Ok(())
+}
+
+#[test]
 fn decoder_rejects_truncated_input() -> TestResult {
-    for &compression in Compression::ALL {
+    for &compression in ENABLED {
         if compression == Compression::None {
             continue;
         }
@@ -115,11 +143,28 @@ fn decoder_rejects_truncated_input() -> TestResult {
 }
 
 #[test]
+#[cfg(feature = "zstd")]
+fn zstd_decoder_rejects_corrupt_input() -> TestResult {
+    let mut data = fs::read(data_file("DUMP.mrc", Compression::Zstd))?;
+    let middle = data.len() / 2;
+    data[middle..middle + 8].fill(0);
+
+    assert!(decode(&data, Compression::Zstd).is_err());
+    Ok(())
+}
+
+#[test]
 fn encoder_round_trip() -> TestResult {
     let data = fs::read(data_file("DUMP.mrc", Compression::None))?;
 
-    for &compression in Compression::ALL {
-        for level in [None, Some(0), Some(1), Some(9)] {
+    for &compression in ENABLED {
+        let levels: &[i32] = match compression {
+            Compression::Zstd => &[-131072, -5, 0, 1, 19],
+            _ => &[0, 1, 9],
+        };
+
+        let levels = levels.iter().copied().map(Some);
+        for level in [None].into_iter().chain(levels) {
             let encoded = encode(&data, compression, level)?;
             let decoded = decode(&encoded, compression)?;
             assert_eq!(data, decoded, "{compression}, level {level:?}");
@@ -142,7 +187,7 @@ fn encoder_round_trip() -> TestResult {
 fn encoder_small_writes_and_flushes() -> TestResult {
     let data = fs::read(data_file("ada.mrc", Compression::None))?;
 
-    for &compression in Compression::ALL {
+    for &compression in ENABLED {
         let mut encoder = Encoder::new(Vec::new(), compression, None)?;
         for (i, chunk) in data.chunks(7).enumerate() {
             encoder.write_all(chunk)?;
@@ -162,7 +207,7 @@ fn encoder_small_writes_and_flushes() -> TestResult {
 fn encoder_finishes_on_drop() -> TestResult {
     let data = fs::read(data_file("ada.mrc", Compression::None))?;
 
-    for &compression in Compression::ALL {
+    for &compression in ENABLED {
         let mut encoded = Vec::new();
         {
             let mut encoder =
@@ -182,10 +227,15 @@ fn encoder_finishes_on_drop() -> TestResult {
 
 #[test]
 fn encoder_rejects_invalid_levels() {
-    for level in [-1, 10] {
-        let error =
-            Encoder::new(Vec::new(), Compression::Gzip, Some(level))
-                .expect_err("invalid level");
+    let invalid = [(Compression::Gzip, -1), (Compression::Gzip, 10)];
+    #[cfg(feature = "zstd")]
+    let invalid = invalid
+        .into_iter()
+        .chain([(Compression::Zstd, -131073), (Compression::Zstd, 23)]);
+
+    for (compression, level) in invalid {
+        let error = Encoder::new(Vec::new(), compression, Some(level))
+            .expect_err("invalid level");
         assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
     }
 
@@ -198,4 +248,16 @@ fn encoder_rejects_invalid_levels() {
     assert!(
         Encoder::new(Vec::new(), Compression::None, Some(99)).is_ok()
     );
+}
+
+#[test]
+#[cfg(not(feature = "zstd"))]
+fn zstd_is_unsupported_without_feature() {
+    let error =
+        Decoder::new(&b""[..], Compression::Zstd).expect_err("no zstd");
+    assert_eq!(error.kind(), io::ErrorKind::Unsupported);
+
+    let error = Encoder::new(Vec::new(), Compression::Zstd, None)
+        .expect_err("no zstd");
+    assert_eq!(error.kind(), io::ErrorKind::Unsupported);
 }

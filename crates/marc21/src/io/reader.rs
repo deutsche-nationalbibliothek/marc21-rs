@@ -32,9 +32,9 @@ pub struct MarcReadOptions();
 impl MarcReadOptions {
     /// Create a new reader from a path.
     ///
-    /// Files with the extension `.gz` (Gzip) are decompressed
-    /// transparently. If the path is `-`, the records are read from
-    /// standard input.
+    /// Files with the extension `.gz` (Gzip) or `.zst` (Zstandard) are
+    /// decompressed transparently. If the path is `-`, the records are
+    /// read from standard input.
     ///
     /// # Example
     ///
