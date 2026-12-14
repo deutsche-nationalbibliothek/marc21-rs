@@ -5,6 +5,7 @@ import pytest
 from marc21_learn import Match
 from marc21_learn.pid import (
     isni_find,
+    isni_findall,
     isni_format,
     isni_from_urn,
     isni_validate,
@@ -55,6 +56,56 @@ def test_isni_find() -> None:
     assert match.value == "000000012124196X"
     assert match.start == 0
     assert match.end == 22
+
+
+def test_isni_findall() -> None:
+    """Tests the `isni_findall` function."""
+    matches = isni_findall(
+        "<a href='https://isni.org/isni/0000000121241960'>(isni)0000000121241960</a>",
+    )
+    assert len(matches) == 2
+
+    assert isinstance(matches[0], Match)
+    assert str(matches[0]) == "0000000121241960"
+    assert matches[0].value == "0000000121241960"
+    assert matches[0].start == 9
+    assert matches[0].end == 47
+
+    assert isinstance(matches[1], Match)
+    assert str(matches[1]) == "0000000121241960"
+    assert matches[1].value == "0000000121241960"
+    assert matches[1].start == 49
+    assert matches[1].end == 71
+
+    # validate
+    matches = isni_findall(
+        "<a href='https://isni.org/isni/000000012124196X'>(isni)0000000121241960</a>",
+        validate=True,
+    )
+    assert len(matches) == 1
+    assert isinstance(matches[0], Match)
+    assert str(matches[0]) == "0000000121241960"
+    assert matches[0].value == "0000000121241960"
+    assert matches[0].start == 49
+    assert matches[0].end == 71
+
+    matches = isni_findall(
+        "<a href='https://isni.org/isni/000000012124196X'>(isni)0000000121241960</a>",
+        validate=False,
+    )
+    assert len(matches) == 2
+
+    assert isinstance(matches[0], Match)
+    assert str(matches[0]) == "000000012124196X"
+    assert matches[0].value == "000000012124196X"
+    assert matches[0].start == 9
+    assert matches[0].end == 47
+
+    assert isinstance(matches[1], Match)
+    assert str(matches[1]) == "0000000121241960"
+    assert matches[1].value == "0000000121241960"
+    assert matches[1].start == 49
+    assert matches[1].end == 71
 
 
 def test_isni_format() -> None:
