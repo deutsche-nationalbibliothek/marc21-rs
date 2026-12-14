@@ -63,7 +63,7 @@ def orcid_re(
     >>> assert pattern.search("(orcid)0009-0000-8366-9524")
 
     The regular expression uses the two named groups ``orcid`` and ``prefix``
-    to access the prefix (``https://orcid.org`` or ``(orci)``) and the
+    to access the prefix (``https://orcid.org`` or ``(orcid)``) and the
     ORCID iD:
 
     >>> match = pattern.fullmatch("https://orcid.org/0009-0000-8366-9524")

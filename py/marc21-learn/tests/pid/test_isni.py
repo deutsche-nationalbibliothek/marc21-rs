@@ -1,5 +1,7 @@
 """Test ISNI functions."""
 
+import re
+
 import pytest
 
 from marc21_learn import Match
@@ -8,6 +10,7 @@ from marc21_learn.pid import (
     isni_findall,
     isni_format,
     isni_from_urn,
+    isni_re,
     isni_validate,
 )
 
@@ -172,6 +175,26 @@ def test_isni_from_urn() -> None:
         match=r"The value 'foo:issn:0000000121241960' is not a URN \(missing 'urn:' prefix\).",
     ):
         isni_from_urn("foo:issn:0000000121241960", strict=True)
+
+
+def test_isni() -> None:
+    """Tests the `isni_re` function."""
+    pattern = isni_re()
+
+    match = pattern.fullmatch("https://isni.org/isni/0000000122905087")
+    assert isinstance(match, re.Match)
+    assert match.group("isni") == "0000000122905087"
+    assert match.group("prefix") == "https://isni.org/isni/"
+
+    match = pattern.fullmatch("(isni)0000000122905087")
+    assert isinstance(match, re.Match)
+    assert match.group("isni") == "0000000122905087"
+    assert match.group("prefix") == "(isni)"
+
+    match = pattern.fullmatch("ISNI 0000 0001 2290 5087")
+    assert isinstance(match, re.Match)
+    assert match.group("isni") == "0000 0001 2290 5087"
+    assert match.group("prefix") == "ISNI "
 
 
 def test_isni_validate() -> None:
