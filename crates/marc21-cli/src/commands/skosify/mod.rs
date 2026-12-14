@@ -26,17 +26,12 @@ impl Format {
         path: Option<P>,
     ) -> Option<Self> {
         let path = path?;
-        let filename = path.as_ref().to_str().unwrap_or_default();
 
-        if filename.ends_with(".ttl") || filename.ends_with(".ttl.gz") {
+        if has_extension(&path, "ttl") {
             Some(Self::Turtle)
-        } else if filename.ends_with(".nq")
-            || filename.ends_with(".nq.gz")
-        {
+        } else if has_extension(&path, "nq") {
             Some(Self::Nq)
-        } else if filename.ends_with(".nt")
-            || filename.ends_with(".nt.gz")
-        {
+        } else if has_extension(&path, "nt") {
             Some(Self::Nt)
         } else {
             None

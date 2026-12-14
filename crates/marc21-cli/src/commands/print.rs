@@ -88,8 +88,7 @@ impl From<&Option<PathBuf>> for Format {
         match output {
             None => Self::Default,
             Some(path) => {
-                let path = path.to_string_lossy();
-                if path.ends_with(".mrk") || path.ends_with(".mrk.gz") {
+                if has_extension(path, "mrk") {
                     Self::Mnemonic
                 } else {
                     Self::Default

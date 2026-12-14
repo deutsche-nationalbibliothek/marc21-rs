@@ -29,7 +29,6 @@ clap_mangen = { workspace = true, optional = true }
 clap = { workspace = true, features = ["derive", "env", "wrap_help"] }
 csv = { workspace = true }
 dvrf = { workspace = true }
-flate2 = { workspace = true }
 indicatif = { workspace = true }
 isbn = { workspace = true }
 jiff = { workspace = true }

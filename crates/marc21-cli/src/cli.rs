@@ -57,12 +57,12 @@ pub(crate) struct CommonOpts {
     /// Specify compression level
     #[arg(
         long,
-        value_parser = value_parser!(u32).range(0..=9),
+        value_parser = value_parser!(i32).range(0..=9),
         default_value_t = 3,
         value_name = "n",
         requires = "output"
     )]
-    pub(crate) compression: u32,
+    pub(crate) compression: i32,
 }
 
 #[derive(Debug, Clone, clap::Args)]

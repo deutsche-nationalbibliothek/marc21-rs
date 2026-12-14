@@ -722,7 +722,6 @@ dependencies = [
  "clap_mangen",
  "csv",
  "dvrf",
- "flate2",
  "indicatif",
  "isbn",
  "jiff",
