@@ -23,6 +23,7 @@ from marc21_learn.pid._isni import (
     isni_findall,
     isni_format,
     isni_from_urn,
+    isni_re,
     isni_validate,
 )
 from marc21_learn.pid._issn import issn_re
@@ -48,6 +49,7 @@ __all__ = [
     "isni_findall",
     "isni_format",
     "isni_from_urn",
+    "isni_re",
     "isni_validate",
     "issn_find",
     "issn_findall",

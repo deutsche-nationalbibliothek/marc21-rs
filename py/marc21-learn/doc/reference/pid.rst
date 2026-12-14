@@ -41,6 +41,7 @@ International Standard Name Identifier (ISNI)
 	isni_findall
 	isni_format
 	isni_from_urn
+	isni_re
 	isni_validate
 
 International Standard Serial Number (ISSN)
