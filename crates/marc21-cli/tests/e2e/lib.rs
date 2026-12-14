@@ -1,3 +1,32 @@
+/// Runs a test function `fn $name(compression: Compression) ->
+/// TestResult` once per compression format, as the tests
+/// `$name::{none, gzip}`.
+///
+/// A subset of the formats can be selected explicitly, for example
+/// `compression_tests!(concat_append_compressed: gzip)`.
+macro_rules! compression_tests {
+    ($($name:ident),+ $(,)?) => {
+        $(compression_tests!($name: none, gzip);)+
+    };
+    ($name:ident: $($format:ident),+ $(,)?) => {
+        mod $name {
+            $(compression_tests!(@test $name $format);)+
+        }
+    };
+    (@test $name:ident none) => {
+        compression_tests!(@test $name none None);
+    };
+    (@test $name:ident gzip) => {
+        compression_tests!(@test $name gzip Gzip);
+    };
+    (@test $name:ident $format:ident $variant:ident) => {
+        #[test]
+        fn $format() -> $crate::prelude::TestResult {
+            super::$name($crate::prelude::Compression::$variant)
+        }
+    };
+}
+
 #[cfg(feature = "build")]
 mod build_completion;
 #[cfg(feature = "build")]
@@ -21,12 +50,16 @@ mod split;
 
 pub(crate) mod prelude {
     use std::env::current_dir;
-    use std::path::PathBuf;
+    use std::fs::File;
+    use std::io::{self, Read};
+    use std::path::{Path, PathBuf};
     use std::sync::LazyLock;
 
     use assert_cmd::Command;
     pub(crate) use assert_fs::TempDir;
     pub(crate) use assert_fs::prelude::*;
+    pub(crate) use marc21::io::Compression;
+    use marc21::io::Decoder;
     pub(crate) use predicates::prelude::PredicateBooleanExt;
 
     pub(crate) type TestResult = anyhow::Result<()>;
@@ -47,5 +80,55 @@ pub(crate) mod prelude {
         });
 
         &DATA_DIR
+    }
+
+    /// Returns `path` with the file extension of `compression`
+    /// appended, e.g. `ada.mrc` becomes `ada.mrc.gz`.
+    pub(crate) fn compressed<P: AsRef<Path>>(
+        path: P,
+        compression: Compression,
+    ) -> PathBuf {
+        let mut path = path.as_ref().as_os_str().to_owned();
+        if let Some(ext) = compression.extension() {
+            path.push(".");
+            path.push(ext);
+        }
+
+        path.into()
+    }
+
+    /// Returns the path of the test data file `name`, compressed with
+    /// `compression`.
+    pub(crate) fn data_file(
+        name: &str,
+        compression: Compression,
+    ) -> PathBuf {
+        compressed(data_dir().join(name), compression)
+    }
+
+    /// Reads the whole file at `path`, decompressed according to its
+    /// file extension.
+    pub(crate) fn read_decompressed<P: AsRef<Path>>(
+        path: P,
+    ) -> io::Result<Vec<u8>> {
+        let path = path.as_ref();
+        let mut data = Vec::new();
+        Decoder::new(File::open(path)?, Compression::from_path(path))?
+            .read_to_end(&mut data)?;
+
+        Ok(data)
+    }
+
+    /// Like [`read_decompressed`], but returns a string (without
+    /// carriage returns on Windows).
+    pub(crate) fn read_decompressed_to_string<P: AsRef<Path>>(
+        path: P,
+    ) -> anyhow::Result<String> {
+        let mut data = String::from_utf8(read_decompressed(path)?)?;
+        if cfg!(windows) {
+            data = data.replace('\r', "");
+        }
+
+        Ok(data)
     }
 }

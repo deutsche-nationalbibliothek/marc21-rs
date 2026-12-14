@@ -1,8 +1,3 @@
-use std::fs::File;
-use std::io::{Read, read_to_string};
-
-use flate2::read::GzDecoder;
-
 use crate::prelude::*;
 
 const EXPECTED: &'static str = r#"field,ind1,ind2,0,2,4,9,S,a,b,c,d,e,i,q,u,w,z
@@ -43,10 +38,11 @@ fn describe_stdout_csv() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn describe_write_csv() -> TestResult {
+compression_tests!(describe_write_csv);
+
+fn describe_write_csv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.csv");
+    let output = temp_dir.child(compressed("out.csv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
@@ -61,42 +57,7 @@ fn describe_write_csv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
-    assert_eq!(actual, EXPECTED);
-
-    temp_dir.close()?;
-    Ok(())
-}
-
-#[test]
-fn describe_write_csv_gz() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.csv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["describe", "-s"])
-        .arg(data_dir().join("ada.mrc"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     assert_eq!(actual, EXPECTED);
 
@@ -121,10 +82,11 @@ fn describe_stdout_tsv() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn describe_write_tsv() -> TestResult {
+compression_tests!(describe_write_tsv);
+
+fn describe_write_tsv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv");
+    let output = temp_dir.child(compressed("out.tsv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
@@ -139,42 +101,7 @@ fn describe_write_tsv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
-    assert_eq!(actual, EXPECTED.replace(",", "\t"));
-
-    temp_dir.close()?;
-    Ok(())
-}
-
-#[test]
-fn describe_write_tsv_gz() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["describe", "-s"])
-        .arg(data_dir().join("ada.mrc"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     assert_eq!(actual, EXPECTED.replace(",", "\t"));
 

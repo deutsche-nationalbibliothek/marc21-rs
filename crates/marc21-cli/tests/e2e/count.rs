@@ -1,8 +1,3 @@
-use std::fs::File;
-use std::io::{Read, read_to_string};
-
-use flate2::read::GzDecoder;
-
 use crate::prelude::*;
 
 #[test]
@@ -20,12 +15,13 @@ fn count_stdout() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn count_gzip() -> TestResult {
+compression_tests!(count_input);
+
+fn count_input(compression: Compression) -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["count", "-s"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .assert();
 
     assert
@@ -55,10 +51,11 @@ fn count_multiple_files() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn count_output() -> TestResult {
+compression_tests!(count_output);
+
+fn count_output(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("count.txt");
+    let output = temp_dir.child(compressed("count.txt", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
@@ -73,39 +70,9 @@ fn count_output() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     assert_eq!(actual, "1\n");
-    temp_dir.close()?;
-    Ok(())
-}
-
-#[test]
-fn count_output_gzip() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("count.txt.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count"])
-        .arg(data_dir().join("ada.mrc"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-    assert_eq!(actual, "1\n");
-
     temp_dir.close()?;
     Ok(())
 }
