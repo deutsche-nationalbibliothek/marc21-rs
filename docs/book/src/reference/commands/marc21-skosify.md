@@ -139,7 +139,7 @@ min = 100
 `-o <filename>`, `--output <filename>`
   : Write output to `<filename>` instead of `stdout`. The output is
     automatically Gzip-compressed if the file ends with the suffix
-    `.gz`.
+    `.gz` and Zstandard-compressed if it ends with `.zst`.
 
 ### Filter Options
 

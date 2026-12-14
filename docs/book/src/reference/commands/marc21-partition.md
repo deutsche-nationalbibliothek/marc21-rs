@@ -30,7 +30,8 @@ be removed automatically.
 `--template <string>`
 : A template for naming the individual partitions. The placeholder `{}`
 is replaced by the value of the path expression. If the template ends
-with the suffix `.gz`, the partitions are compressed in Gzip format.
+with the suffix `.gz` or `.zst`, the partitions are compressed in Gzip or
+Zstandard format, respectively.
 
 `-o`, `--output <path>`
 : Write output to `<path>`; by default all partitions are written to the

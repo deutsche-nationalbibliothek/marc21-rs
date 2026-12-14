@@ -45,10 +45,11 @@ A rule consists, in addition to the identifier, of a error `message`
 selected [validator], there might be additional required fields.
 
 The output format is automatically determined based on the file extension.
-The following formats are supported: [DVRF] format (file extensions `.json`
-or `.json.gz`), CSV format (file extensions `.csv` or `.csv.gz`), text format
-(file extensions `.txt` or `.txt.gz`). If the format cannot be determined
-based on the file extension, the [DVRF] format is used by default. In text
+The following formats are supported: [DVRF] format (file extension `.json`),
+CSV format (file extension `.csv`), text format (file extension `.txt`). Each
+of them can be compressed by appending `.gz` (Gzip) or `.zst` (Zstandard),
+e.g. `.csv.zst`. If the format cannot be determined based on the file
+extension, the [DVRF] format is used by default. In text
 format, the control number is written to the output line by line without any
 additional information.
 
