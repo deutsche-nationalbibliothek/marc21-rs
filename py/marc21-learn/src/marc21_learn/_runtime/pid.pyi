@@ -55,6 +55,7 @@ def isbn_truncate(
 
 # ISNI
 def isni_find(haystack: str, *, validate: bool = False) -> Match | None: ...
+def isni_findall(haystack: str, *, validate: bool = False) -> list[Match]: ...
 def isni_format(
     isni: str,
     *,

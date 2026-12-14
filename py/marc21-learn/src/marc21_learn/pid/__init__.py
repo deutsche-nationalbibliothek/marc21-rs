@@ -20,6 +20,7 @@ from marc21_learn._runtime.pid import (
 )
 from marc21_learn.pid._isni import (
     isni_find,
+    isni_findall,
     isni_format,
     isni_from_urn,
     isni_validate,
@@ -44,6 +45,7 @@ __all__ = [
     "isbn_truncate",
     "isbn_validate",
     "isni_find",
+    "isni_findall",
     "isni_format",
     "isni_from_urn",
     "isni_validate",

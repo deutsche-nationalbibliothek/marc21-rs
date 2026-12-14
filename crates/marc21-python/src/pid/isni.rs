@@ -139,6 +139,89 @@ pub fn isni_find(
     Ok(None)
 }
 
+/// Find all non-overlapping ISNIs in the given haystack.
+///
+/// This function searches for all non-averlapping ISNIs in the
+/// given haystack. By default, all ISNIs are validated (check digit
+/// verification); if invalid ISNIs are to be included as well, the
+/// ``validate`` flag must be set to ``False``.
+///
+/// The underlying regular expression only accepts ISNIs that begin
+/// with one of the prefixes ``https://isni.org/isni/``, ``ISNI `` or
+/// ``(isni)``. The search is case-insensitive, and the check digit
+/// ``x`` is normalized to ``X``.
+///
+/// .. versionadded:: 0.5.0
+///
+/// .. warning::
+///     This functionality is considered unstable. It may be changed at
+///     any point without it being considered a breaking change.
+///
+/// Parameters
+/// ----------
+/// haystack : str
+///     The string to be searched.
+///
+/// validate : bool, default=True
+///     If set, the value found is verified to ensure that it is a
+///     formally valid ISNI.
+///
+/// Returns
+/// -------
+/// list[Match]
+///     The list of all matches.
+///
+/// See Also
+/// --------
+/// isni_find : Find the first ISNI in the given haystack.
+///
+/// Examples
+/// --------
+/// >>> from marc21_learn.pid import isni_findall
+/// >>>
+/// >>> haystack = "<a href=\"https://isni.org/isni/0000000121241960\">ISNI 0000 0001 2124 1960</a>"
+/// >>> result = isni_findall(haystack)
+/// >>> assert len(result) == 2
+/// >>> result[0]
+/// Match(value: '0000000121241960', start: 9, end: 47)
+/// >>> result[1]
+/// Match(value: '0000000121241960', start: 49, end: 73)
+#[pyfunction]
+#[pyo3(signature = (haystack, *, validate = true))]
+pub fn isni_findall(
+    haystack: &str,
+    validate: bool,
+) -> PyResult<Vec<PyMatch>> {
+    let mut result = vec![];
+
+    for caps in isni_re().captures_iter(haystack) {
+        debug_assert_eq!(caps.len(), 5);
+
+        let group0 = caps.get(0).unwrap();
+        let value = format!(
+            "{}{}{}{}",
+            caps.get(1).unwrap().as_str(),
+            caps.get(2).unwrap().as_str(),
+            caps.get(3).unwrap().as_str(),
+            // If the case-insensitive match finds the check digit `x`,
+            // it is normalized to `X`.
+            caps.get(4).unwrap().as_str().to_uppercase(),
+        );
+
+        let r#match = PyMatch {
+            value,
+            start: group0.start(),
+            end: group0.end(),
+        };
+
+        if !validate || Isni::from_str(&r#match.value).is_ok() {
+            result.push(r#match);
+        }
+    }
+
+    Ok(result)
+}
+
 /// Returns the ISNI in the specified format
 ///
 /// This function formats the given ISNI according to the desired

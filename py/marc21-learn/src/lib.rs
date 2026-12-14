@@ -52,6 +52,7 @@ fn _runtime(
 
     // ISNI
     m.add_wrapped(wrap_pyfunction!(pid::isni_find))?;
+    m.add_wrapped(wrap_pyfunction!(pid::isni_findall))?;
     m.add_wrapped(wrap_pyfunction!(pid::isni_format))?;
     m.add_wrapped(wrap_pyfunction!(pid::isni_from_urn))?;
     m.add_wrapped(wrap_pyfunction!(pid::isni_validate))?;
