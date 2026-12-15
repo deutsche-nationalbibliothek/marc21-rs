@@ -30,6 +30,10 @@ pub(crate) struct Frequency {
     #[arg(long, short)]
     reverse: bool,
 
+    /// Compute relative frequencies instead of absolute frequencies
+    #[arg(long)]
+    relative: bool,
+
     /// Ignore rows with a frequency less than <n>.
     #[arg(
         long,
@@ -104,6 +108,7 @@ impl Frequency {
         let filter_list = FilterList::try_from(&self.filter_opts)?;
         let filter = self.filter_opts.filter()?;
         let mut count = 0;
+        let mut total = 0;
         let mut line = 0;
 
         let options = QueryOptions::from(&self.filter_opts)
@@ -187,6 +192,8 @@ impl Frequency {
 
                             seen.insert(key.clone());
                             *ftable.entry(key).or_insert(0) += 1;
+
+                            total += 1;
                         }
 
                         count += 1;
@@ -227,7 +234,12 @@ impl Frequency {
                 .map(|value| value.as_bstr())
                 .collect::<Vec<_>>();
 
-            let f = freq.to_string();
+            let f = if self.relative {
+                (**freq as f64 / total as f64).to_string()
+            } else {
+                freq.to_string()
+            };
+
             record.push(f.as_bytes().as_bstr());
             wtr.write_record(record)?;
         }
