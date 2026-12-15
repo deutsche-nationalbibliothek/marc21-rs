@@ -19,6 +19,11 @@ pub(crate) enum Strategy {
 /// This command deduplicates records that occur multiple times.
 /// Duplicates are identified by comparing the control number (field
 /// 001) of a record.
+///
+/// Input files are read in the order given, and the first occurrence
+/// of a record takes precedence: it is written to the output and all
+/// subsequent duplicates are discarded. Records rejected by the filter
+/// options are not taken into account.
 #[derive(Debug, clap::Parser)]
 pub(crate) struct Dedup {
     /// Use the given strategy to determine duplicate records.
@@ -107,12 +112,15 @@ impl Dedup {
                                 .map(|cn| cn.to_vec()),
                         };
 
-                        if let Some(key) = key
-                            && !seen.contains(&key)
-                        {
-                            record.write_to(&mut output)?;
-                            seen.insert(key);
+                        let Some(key) = key else {
+                            continue;
+                        };
+
+                        if !seen.insert(key) {
+                            continue;
                         }
+
+                        record.write_to(&mut output)?;
 
                         count += 1;
                         if self.filter_opts.limit == count {
