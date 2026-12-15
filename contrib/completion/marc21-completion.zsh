@@ -277,6 +277,7 @@ _arguments "${_arguments_options[@]}" : \
 '--unique[This flag ensures that all values generated for a record are counted only once in the frequency table]' \
 '-r[Sort results in reverse order]' \
 '--reverse[Sort results in reverse order]' \
+'--relative[Compute relative frequencies instead of absolute frequencies]' \
 '(--merge)--squash[Whether to squash all values of a repeated subfield into a single value or not. The separator can be specified by the \`--separator\` option]' \
 '(--squash)--merge[If set, values of a column are merged into a single value. The separator can be specified by the \`--separator\`]' \
 '--tsv[Write output tab-separated (TSV)]' \
@@ -319,6 +320,7 @@ _arguments "${_arguments_options[@]}" : \
 '--unique[This flag ensures that all values generated for a record are counted only once in the frequency table]' \
 '-r[Sort results in reverse order]' \
 '--reverse[Sort results in reverse order]' \
+'--relative[Compute relative frequencies instead of absolute frequencies]' \
 '(--merge)--squash[Whether to squash all values of a repeated subfield into a single value or not. The separator can be specified by the \`--separator\` option]' \
 '(--squash)--merge[If set, values of a column are merged into a single value. The separator can be specified by the \`--separator\`]' \
 '--tsv[Write output tab-separated (TSV)]' \

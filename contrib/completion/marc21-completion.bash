@@ -603,7 +603,7 @@ _marc21() {
             return 0
             ;;
         marc21__subcmd__frequency)
-            opts="-u -r -t -n -H -o -s -l -A -D -p -h --unique --reverse --threshold --num --squash --merge --separator --tsv --quote-style --header --output --query-normalization --filter-normalization --skip-invalid --limit --strsim-threshold --where --allow-list --deny-list --filter-list-source --filter-list-column --progress --compression --help"
+            opts="-u -r -t -n -H -o -s -l -A -D -p -h --unique --reverse --relative --threshold --num --squash --merge --separator --tsv --quote-style --header --output --query-normalization --filter-normalization --skip-invalid --limit --strsim-threshold --where --allow-list --deny-list --filter-list-source --filter-list-column --progress --compression --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0

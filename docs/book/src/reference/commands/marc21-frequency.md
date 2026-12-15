@@ -31,7 +31,10 @@ result of a record, can be restricted by an optional predicate.
     only once in the frequency table.
 
 `-r`, `--reverse`
-  :  Sort results in reverse order
+  : Sort results in reverse order
+
+`--relative`
+  : Compute relative frequencies instead of absolute frequencies
 
 `-t <n>`, `--threshold <n>`
   : Ignore rows with a frequency less than `<n>`.

@@ -553,3 +553,25 @@ fn frequency_merge() -> TestResult {
 
     Ok(())
 }
+
+#[test]
+fn frequency_relative() -> TestResult {
+    let mut cmd = marc21_cmd();
+    let assert = cmd
+        .args(["frequency", "-s", "--relative", "-n", "2"])
+        .arg("065{ a | 2 == 'sswd' }")
+        .arg(data_dir().join("DUMP.mrc.gz"))
+        .assert();
+
+    let expected = r#"12.2p,0.5
+13.4p,0.07142857142857142
+"#;
+
+    assert
+        .success()
+        .code(0)
+        .stdout(predicates::ord::eq(expected))
+        .stderr(predicates::str::is_empty());
+
+    Ok(())
+}
