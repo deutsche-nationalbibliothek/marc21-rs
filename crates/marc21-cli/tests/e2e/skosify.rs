@@ -658,3 +658,54 @@ fn skosify_collections_ttl() -> TestResult {
     temp_dir.close()?;
     Ok(())
 }
+
+#[test]
+fn skosify_normalize() -> TestResult {
+    let temp_dir = TempDir::new()?;
+    let config = temp_dir.child("config.toml");
+    config.write_str(CONFIG)?;
+
+    let mut cmd = marc21_cmd();
+    let assert = cmd
+        .args(["skosify", "-s"])
+        .args(["--config", config.to_str().unwrap()])
+        .args(["--format", "nq"])
+        .args(["--normalize"])
+        .arg(data_dir().join("ada.mrc.gz"))
+        .assert();
+
+    let stdout = assert
+        .success()
+        .code(0)
+        .stdout(predicates::str::is_empty().not())
+        .stderr(predicates::str::is_empty())
+        .get_output()
+        .stdout
+        .clone();
+
+    let expected = read_to_string(data_dir().join("ada.ttl"))?;
+    let actual = String::from_utf8(stdout)?;
+    assert!(isomorphic_graphs(&expected, &actual));
+
+    for format in ["turtle", "nt"] {
+        let mut cmd = marc21_cmd();
+        let assert = cmd
+            .args(["skosify", "-s"])
+            .args(["--normalize"])
+            .args(["--config", config.to_str().unwrap()])
+            .args(["--format", format])
+            .arg(data_dir().join("ada.mrc.gz"))
+            .assert();
+
+        assert
+            .failure()
+            .code(1)
+            .stdout(predicates::str::is_empty())
+            .stderr(predicates::str::starts_with(
+                "error: Graph normalization requires N-Quads format",
+            ));
+    }
+
+    temp_dir.close()?;
+    Ok(())
+}

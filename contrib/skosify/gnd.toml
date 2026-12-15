@@ -1,9 +1,7 @@
 scope = 'ldr.type == "z" && 042.a == "gnd1" && 079.q == "s"'
 uri = { path = '"https://d-nb.info/" 001' }
-# uri = { path = '024/7#{ 0 | 2 == "gnd" }' }
-# pretty = false
 
-[group.subject-heading]
+[concept.subject-heading]
 scope = '075{ b == "s" && 2 == "gndgen" }'
 labels = [
   { kind = 'preferred', path = '150.a' },

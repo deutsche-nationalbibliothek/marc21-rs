@@ -18,6 +18,7 @@ pub(crate) enum CliError {
     Utf8(std::str::Utf8Error),
     Iri(sophia::iri::InvalidIri),
     Dvrf(dvrf::Error),
+    Rdf(String),
 }
 
 impl CliError {
@@ -48,6 +49,7 @@ impl Display for CliError {
             Self::Utf8(e) => writeln!(f, "{e}"),
             Self::Dvrf(e) => writeln!(f, "{e}"),
             Self::Iri(e) => writeln!(f, "{e}"),
+            Self::Rdf(e) => writeln!(f, "{e}"),
         }
     }
 }

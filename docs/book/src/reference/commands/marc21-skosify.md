@@ -132,6 +132,10 @@ min = 100
   : Specifies the configuration file that defines the parameters rules
     for the [SKOS/RDF] graph.
 
+`--normalize`
+  : Whether to normalize (canonicalize) the SKOS/RDF graph or not. This
+    options requires the N-Quads output format.
+
 `-o <filename>`, `--output <filename>`
   : Write output to `<filename>` instead of `stdout`. The output is
     automatically Gzip-compressed if the file ends with the suffix

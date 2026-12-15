@@ -5,10 +5,16 @@ use std::fs::read_to_string;
 use marc21::QueryOptions;
 use marc21::matcher::RecordMatcher;
 use serde::Deserialize;
-use sophia::api::graph::MutableGraph;
+use sophia::api::dataset::MutableDataset;
+use sophia::api::graph::{Graph, MutableGraph};
 use sophia::api::ns::Namespace;
-use sophia::api::serializer::TripleSerializer;
+use sophia::api::serializer::{QuadSerializer, TripleSerializer};
+use sophia::api::term::SimpleTerm;
+use sophia::api::triple::Triple;
+use sophia::c14n;
+use sophia::inmem::dataset::LightDataset;
 use sophia::inmem::graph::LightGraph;
+use sophia::turtle::serializer::nq::{NQuadsConfig, NQuadsSerializer};
 use sophia::turtle::serializer::nt::{
     NTriplesConfig, NTriplesSerializer,
 };
@@ -26,6 +32,19 @@ use crate::commands::skosify::utils::{
 use crate::prelude::*;
 use crate::unicode::NormalizationForm;
 use crate::utils::Writer;
+
+fn graph_to_dataset(g: &LightGraph) -> Result<LightDataset, CliError> {
+    let mut dataset = LightDataset::new();
+
+    for triple in g.triples() {
+        let t = triple.unwrap();
+        dataset
+            .insert(t.s(), t.p(), t.o(), None::<&SimpleTerm>)
+            .map_err(|err| CliError::Rdf(err.to_string()))?;
+    }
+
+    Ok(dataset)
+}
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -115,14 +134,27 @@ impl SkosGraph {
         Ok(())
     }
 
+    pub(crate) fn finish(&mut self) -> Result<(), CliError> {
+        // finish collections
+        for collection in self.collections.values() {
+            collection.finish(&mut self.graph)?;
+        }
+
+        Ok(())
+    }
+
     pub(crate) fn serialize_graph(
         mut self,
         writer: &mut Writer,
         format: &Format,
+        normalize: bool,
     ) -> Result<(), CliError> {
-        // finish collections
-        for collection in self.collections.values() {
-            collection.finish(&mut self.graph)?;
+        self.finish()?;
+
+        if normalize && *format != Format::Nq {
+            return Err(CliError::Rdf(
+                "Graph normalization requires N-Quads format".into(),
+            ));
         }
 
         match format {
@@ -132,14 +164,30 @@ impl SkosGraph {
                 let mut ser =
                     TurtleSerializer::new_with_config(writer, config);
                 ser.serialize_graph(&self.graph)
-                    .map_err(|err| CliError::AdHoc(err.to_string()))?;
+                    .map_err(|err| CliError::Rdf(err.to_string()))?;
             }
             Format::Nt => {
                 let config = NTriplesConfig::default();
                 let mut ser =
                     NTriplesSerializer::new_with_config(writer, config);
                 ser.serialize_graph(&self.graph)
-                    .map_err(|err| CliError::AdHoc(err.to_string()))?;
+                    .map_err(|err| CliError::Rdf(err.to_string()))?;
+            }
+            Format::Nq => {
+                let dataset = graph_to_dataset(&self.graph)?;
+
+                if normalize {
+                    c14n::sophia::normalize(&dataset, writer)
+                        .map_err(|e| CliError::Rdf(e.to_string()))?;
+                } else {
+                    let config = NQuadsConfig::default();
+                    let mut ser = NQuadsSerializer::new_with_config(
+                        writer, config,
+                    );
+                    ser.serialize_dataset(&dataset).map_err(|err| {
+                        CliError::AdHoc(err.to_string())
+                    })?;
+                }
             }
         }
 
