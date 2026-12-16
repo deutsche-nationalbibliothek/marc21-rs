@@ -111,19 +111,22 @@ fn reader_from_path_decompresses() -> TestResult {
 }
 
 #[test]
-#[cfg(feature = "zstd")]
-fn zstd_decoder_reads_concatenated_frames() -> TestResult {
-    let ada = fs::read(data_file("ada.mrc", Compression::Zstd))?;
-    let kla = fs::read(data_file("kla.mrc", Compression::Zstd))?;
-
+fn decoder_reads_concatenated_streams() -> TestResult {
     let mut expected =
         fs::read(data_file("ada.mrc", Compression::None))?;
     expected.extend(fs::read(data_file("kla.mrc", Compression::None))?);
 
-    assert_eq!(
-        decode(&[ada, kla].concat(), Compression::Zstd)?,
-        expected
-    );
+    for &compression in ENABLED {
+        let ada = fs::read(data_file("ada.mrc", compression))?;
+        let kla = fs::read(data_file("kla.mrc", compression))?;
+
+        assert_eq!(
+            decode(&[ada, kla].concat(), compression)?,
+            expected,
+            "{compression}"
+        );
+    }
+
     Ok(())
 }
 

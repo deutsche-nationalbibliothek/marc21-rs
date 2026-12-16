@@ -17,9 +17,11 @@ a single file or output (`stdout`).
 ## OPTIONS
 
 `-a`, `--append`
-: Append to the given file, do not overwrite. This option is not
-supported when writing to compressed (Gzip or Zstandard) output. When
-writing to `stdout` this flag is ignored.
+: Append to the given file, do not overwrite. When writing to
+compressed output, the records are appended as a new Gzip member or
+Zstandard frame. Note that, unlike `gzip` and `zstd`, some tools only
+read the first member of a Gzip file. When writing to `stdout` this flag
+is ignored.
 
 `--tee <path>`
 : Write to the output and the file `<path>` at the same time. This

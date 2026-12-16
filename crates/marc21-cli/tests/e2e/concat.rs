@@ -240,21 +240,32 @@ fn concat_append_compressed(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
     let output = temp_dir.child(compressed("out.mrc", compression));
 
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["concat", "-s"])
-        .arg(data_file("ada.mrc", compression))
-        .args(["--append", "-o", output.to_str().unwrap()])
-        .assert();
+    for _ in 0..2 {
+        let mut cmd = marc21_cmd();
+        let assert = cmd
+            .args(["concat", "-s"])
+            .arg(data_file("ada.mrc", compression))
+            .args(["--append", "-o", output.to_str().unwrap()])
+            .assert();
 
+        assert
+            .success()
+            .code(0)
+            .stdout(predicates::str::is_empty())
+            .stderr(predicates::str::is_empty());
+    }
+
+    let ada = fs::read(data_dir().join("ada.mrc"))?;
+    let actual = read_decompressed(output.path())?;
+    assert_eq!(actual, [&ada[..], &ada[..]].concat());
+
+    let mut cmd = marc21_cmd();
+    let assert = cmd.args(["count"]).arg(output.path()).assert();
     assert
-        .failure()
-        .code(1)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::starts_with(format!(
-            "error: Appending to {compression} compressed output is \
-             not supported."
-        )));
+        .success()
+        .code(0)
+        .stdout(predicates::ord::eq("2\n"))
+        .stderr(predicates::str::is_empty());
 
     temp_dir.close()?;
     Ok(())

@@ -60,7 +60,9 @@ impl WriterBuilder {
 
     /// Creates a writer to `path`, or to `stdout` if there is no path.
     /// The output is compressed according to the file extension of the
-    /// path (see [`Compression::from_path`]).
+    /// path (see [`Compression::from_path`]). When appending to a
+    /// compressed file, a new Gzip member or Zstandard frame is
+    /// started.
     pub fn try_from_path_or_stdout(
         self,
         path: Option<PathBuf>,
@@ -70,12 +72,6 @@ impl WriterBuilder {
         };
 
         let compression = Compression::from_path(&path);
-        if self.append && compression != Compression::None {
-            return Err(CliError::AdHoc(format!(
-                "Appending to {compression} compressed output is not supported."
-            )));
-        }
-
         let file = OpenOptions::new()
             .write(true)
             .create(true)

@@ -90,6 +90,9 @@ impl Display for Compression {
 
 /// A reader that decompresses data read from `R`.
 ///
+/// Concatenated streams, i.e. several Gzip members or Zstandard frames
+/// in a row, are decoded as one.
+///
 /// # Example
 ///
 /// ```rust

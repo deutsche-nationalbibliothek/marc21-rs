@@ -2,20 +2,21 @@
 
 use std::io::{self, Read, Write};
 
-use flate2::read::GzDecoder;
+use flate2::read::MultiGzDecoder;
 use flate2::write::GzEncoder;
 
 use super::{Compression, invalid_level};
 
-/// Decompresses a Gzip stream read from `R`.
-pub(super) type Decoder<R> = GzDecoder<R>;
+/// Decompresses a Gzip stream read from `R`, including every member of
+/// a multi-member stream (e.g. files joined with `cat`).
+pub(super) type Decoder<R> = MultiGzDecoder<R>;
 
 /// Compresses everything written to it into a Gzip stream.
 pub(super) type Encoder<W> = GzEncoder<W>;
 
 /// Creates a decoder, which decompresses data read from `source`.
 pub(super) fn decoder<R: Read>(source: R) -> io::Result<Decoder<R>> {
-    Ok(GzDecoder::new(source))
+    Ok(MultiGzDecoder::new(source))
 }
 
 /// Creates an encoder with the given compression `level` (`0..=9`;
