@@ -32,10 +32,10 @@ dvrf = { workspace = true }
 flate2 = { workspace = true }
 indicatif = { workspace = true }
 isbn = { workspace = true }
-issn = { workspace = true }
 isni = { workspace = true }
 jiff = { workspace = true }
 marc21 = { workspace = true, features = ["serde"] }
+marc21-stdnum = { workspace = true }
 rand = { workspace = true }
 regex = { workspace = true }
 serde = { workspace = true, features = ["derive"] }

@@ -1,6 +1,6 @@
 use std::sync::OnceLock;
 
-use issn::Issn;
+use marc21_stdnum::Issn;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use regex::Regex;
