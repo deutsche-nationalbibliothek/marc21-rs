@@ -11,7 +11,7 @@ edition.workspace = true
 [dependencies]
 isbn = { workspace = true }
 isni = { workspace = true }
-issn = { workspace = true }
+marc21-stdnum = { workspace = true }
 marc21 = { workspace = true }
 pyo3 = { workspace = true, features = ["extension-module", "abi3-py310"] }
 regex = { workspace = true }

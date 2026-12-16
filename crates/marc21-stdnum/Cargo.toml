@@ -1,0 +1,26 @@
+[package]
+name = "marc21-stdnum"
+version = "0.1.0"
+authors.workspace = true
+repository.workspace = true
+documentation.workspace = true
+license.workspace = true
+rust-version.workspace = true
+edition.workspace = true
+
+readme = "README"
+categories = ["parser-implementations"]
+keywords = ["code4lib"]
+
+[features]
+default = ["performant"]
+perf-inline = []
+performant = ["perf-inline"]
+
+
+[[test]]
+name = "integration"
+path = "tests/lib.rs"
+
+[dependencies]
+arrayvec = { workspace = true }

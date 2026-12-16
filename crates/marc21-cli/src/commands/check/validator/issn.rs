@@ -29,7 +29,7 @@ impl Issn {
         let options = QueryOptions::from(options);
 
         for value in record.path(&self.path, &options) {
-            if issn::Issn::new(&value).is_err() {
+            if marc21_stdnum::Issn::new(&value).is_err() {
                 outcome.add_value(value.to_str_lossy());
                 outcome.is_error(true);
             }

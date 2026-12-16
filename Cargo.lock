@@ -611,15 +611,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "issn"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73a6cdb7ed21cb6838f8c5db57510cb54d4678d4fbe7e3a1d7eea9a7230a5687"
-dependencies = [
- "arrayvec",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -744,9 +735,9 @@ dependencies = [
  "indicatif",
  "isbn",
  "isni",
- "issn",
  "jiff",
  "marc21",
+ "marc21-stdnum",
  "predicates",
  "rand",
  "regex",
@@ -772,10 +763,17 @@ version = "0.5.0"
 dependencies = [
  "isbn",
  "isni",
- "issn",
  "marc21",
+ "marc21-stdnum",
  "pyo3",
  "regex",
+]
+
+[[package]]
+name = "marc21-stdnum"
+version = "0.1.0"
+dependencies = [
+ "arrayvec",
 ]
 
 [[package]]
