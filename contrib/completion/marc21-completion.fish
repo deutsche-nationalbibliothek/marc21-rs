@@ -453,7 +453,8 @@ complete -c marc21 -n "__fish_marc21_using_subcommand select" -s p -l progress -
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s c -l config -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l format -r -f -a "turtle\t''
-nt\t''"
+nt\t''
+nq\t''"
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s o -l output -d 'Write output to <filename> instead of stdout' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l query-normalization -d 'Transliterate all query/path expression into the specified Unicode normal form' -r -f -a "nfd\t''
 nfkd\t''
@@ -471,6 +472,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s D -l deny-list
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l normalize -d 'Whether to normalize (canonicalize) the SKOS/RDF graph or not. This options requires the N-Quads output format'
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s h -l help -d 'Print help (see more with \'--help\')'

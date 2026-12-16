@@ -18,6 +18,7 @@ pub(crate) enum Format {
     #[default]
     Turtle,
     Nt,
+    Nq,
 }
 
 impl Format {
@@ -29,6 +30,10 @@ impl Format {
 
         if filename.ends_with(".ttl") || filename.ends_with(".ttl.gz") {
             Some(Self::Turtle)
+        } else if filename.ends_with(".nq")
+            || filename.ends_with(".nq.gz")
+        {
+            Some(Self::Nq)
         } else if filename.ends_with(".nt")
             || filename.ends_with(".nt.gz")
         {
@@ -47,6 +52,11 @@ pub(crate) struct Skosify {
 
     #[arg(long)]
     format: Option<Format>,
+
+    /// Whether to normalize (canonicalize) the SKOS/RDF graph or not.
+    /// This options requires the N-Quads output format.
+    #[arg(long)]
+    normalize: bool,
 
     /// MARC21 files to be processed as input. If no file is specified,
     /// or if the filename is `-`, the data is read from standard input
@@ -127,7 +137,7 @@ impl Skosify {
             }
         }
 
-        graph.serialize_graph(&mut output, &format)?;
+        graph.serialize_graph(&mut output, &format, self.normalize)?;
         progress.finish();
         output.finish()?;
 

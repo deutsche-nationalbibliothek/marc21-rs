@@ -1301,7 +1301,7 @@ _marc21() {
             return 0
             ;;
         marc21__subcmd__skosify)
-            opts="-c -o -s -l -A -D -p -h --config --format --output --query-normalization --filter-normalization --skip-invalid --limit --strsim-threshold --where --allow-list --deny-list --filter-list-source --filter-list-column --progress --compression --help"
+            opts="-c -o -s -l -A -D -p -h --config --format --normalize --output --query-normalization --filter-normalization --skip-invalid --limit --strsim-threshold --where --allow-list --deny-list --filter-list-source --filter-list-column --progress --compression --help"
             if [[ ${cur} == -* || ${COMP_CWORD} -eq 2 ]] ; then
                 COMPREPLY=( $(compgen -W "${opts}" -- "${cur}") )
                 return 0
@@ -1316,7 +1316,7 @@ _marc21() {
                     return 0
                     ;;
                 --format)
-                    COMPREPLY=($(compgen -W "turtle nt" -- "${cur}"))
+                    COMPREPLY=($(compgen -W "turtle nt nq" -- "${cur}"))
                     return 0
                     ;;
                 --output)

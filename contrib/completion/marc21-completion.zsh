@@ -558,7 +558,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '-c+[]:CONFIG:_files' \
 '--config=[]:CONFIG:_files' \
-'--format=[]:FORMAT:(turtle nt)' \
+'--format=[]:FORMAT:(turtle nt nq)' \
 '-o+[Write output to <filename> instead of stdout]:filename:_files' \
 '--output=[Write output to <filename> instead of stdout]:filename:_files' \
 '--query-normalization=[Transliterate all query/path expression into the specified Unicode normal form]:form:(nfd nfkd nfc nfkc)' \
@@ -574,6 +574,7 @@ _arguments "${_arguments_options[@]}" : \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
 '--compression=[Specify compression level]:n:_default' \
+'--normalize[Whether to normalize (canonicalize) the SKOS/RDF graph or not. This options requires the N-Quads output format]' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
