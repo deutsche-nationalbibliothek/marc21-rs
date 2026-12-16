@@ -8,7 +8,11 @@ license.workspace = true
 rust-version.workspace = true
 edition.workspace = true
 
-readme = "README"
+description = """
+A library for working with various standard numbers that commonly appear in
+bibliographic metadata or authority records.
+"""
+readme = "README.md"
 categories = ["parser-implementations"]
 keywords = ["code4lib"]
 
