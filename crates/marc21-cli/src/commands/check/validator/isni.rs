@@ -37,7 +37,7 @@ impl Isni {
                 continue;
             };
 
-            if isni::Isni::new(&value).is_err() {
+            if marc21_stdnum::Isni::new(&value).is_err() {
                 outcome.add_value(&value);
                 outcome.is_error(true);
             }

@@ -1,8 +1,7 @@
 use std::str::FromStr;
 
 use isbn::{Isbn, Isbn10, Isbn13};
-use isni::Isni;
-use marc21_stdnum::Issn;
+use marc21_stdnum::{Isni, Issn};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
