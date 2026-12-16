@@ -58,8 +58,11 @@ pub(crate) fn parse_group_matcher(
     delimited(
         terminated(ws0('('), group_level_incr),
         alt((
+            parse_composite_matcher,
             parse_leader_matcher.map(MatcherKind::Leader),
             parse_field_matcher.map(MatcherKind::Field),
+            parse_group_matcher,
+            parse_not_matcher,
         )),
         ws0(')').map(|_| group_level_decr),
     )
@@ -134,10 +137,17 @@ pub(crate) fn parse_composite_or_matcher(
 mod tests {
     use super::*;
     use crate::common::TestResult;
+    use crate::matcher::field::control::{
+        ComparisonMatcher, ControlFieldMatcher,
+    };
     use crate::matcher::field::data::DataFieldMatcher;
-    use crate::matcher::shared::Quantifier;
+    use crate::matcher::field::exists::ExistsMatcher;
+    use crate::matcher::shared::{
+        BooleanOp, ComparisonOperator, Quantifier, Value,
+    };
     use crate::matcher::{
-        FieldMatcher, IndicatorMatcher, SubfieldMatcher, TagMatcher,
+        FieldMatcher, IndicatorMatcher, LeaderMatcher, SubfieldMatcher,
+        TagMatcher,
     };
 
     #[test]
@@ -175,6 +185,168 @@ mod tests {
                     )?
                 })
             )))
+        );
+
+        // see https://github.com/deutsche-nationalbibliothek/marc21-rs/issues/503
+        parse_success!(
+            "!(245/*? && 650/*?)",
+            MatcherKind::Group(Box::new(MatcherKind::Composite {
+                lhs: Box::new(MatcherKind::Field(
+                    FieldMatcher::Exists(ExistsMatcher {
+                        tag_matcher: TagMatcher::new("245").unwrap(),
+                        indicator_matcher: IndicatorMatcher::Wildcard,
+                        subfield_matcher: None,
+                        negated: false
+                    })
+                )),
+                op: BooleanOp::And,
+                rhs: Box::new(MatcherKind::Field(
+                    FieldMatcher::Exists(ExistsMatcher {
+                        tag_matcher: TagMatcher::new("650").unwrap(),
+                        indicator_matcher: IndicatorMatcher::Wildcard,
+                        subfield_matcher: None,
+                        negated: false
+                    })
+                )),
+            }))
+        );
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_record_matcher() -> TestResult {
+        macro_rules! parse_success {
+            ($i:expr, $kind:expr) => {
+                assert_eq!(
+                    parse_record_matcher.parse($i.as_bytes()).unwrap(),
+                    RecordMatcher {
+                        kind: $kind,
+                        input: Some($i.into())
+                    }
+                );
+            };
+        }
+
+        // see https://github.com/deutsche-nationalbibliothek/marc21-rs/issues/503
+        parse_success!(
+            "(245/*? || 650/*?) && 001 == \"x\"",
+            MatcherKind::Composite {
+                lhs: Box::new(MatcherKind::Group(Box::new(
+                    MatcherKind::Composite {
+                        lhs: Box::new(MatcherKind::Field(
+                            FieldMatcher::Exists(ExistsMatcher {
+                                tag_matcher: TagMatcher::new("245")
+                                    .unwrap(),
+                                indicator_matcher:
+                                    IndicatorMatcher::Wildcard,
+                                subfield_matcher: None,
+                                negated: false
+                            })
+                        )),
+                        op: BooleanOp::Or,
+                        rhs: Box::new(MatcherKind::Field(
+                            FieldMatcher::Exists(ExistsMatcher {
+                                tag_matcher: TagMatcher::new("650")
+                                    .unwrap(),
+                                indicator_matcher:
+                                    IndicatorMatcher::Wildcard,
+                                subfield_matcher: None,
+                                negated: false
+                            })
+                        )),
+                    }
+                ))),
+                op: BooleanOp::And,
+                rhs: Box::new(MatcherKind::Field(
+                    FieldMatcher::Control(
+                        ControlFieldMatcher::Comparison(
+                            ComparisonMatcher {
+                                tag_matcher: TagMatcher::new("001")
+                                    .unwrap(),
+                                range: None,
+                                operator: ComparisonOperator::Eq,
+                                value: Value::String(b"x".into())
+                            }
+                        )
+                    )
+                )),
+            }
+        );
+
+        // see https://github.com/deutsche-nationalbibliothek/marc21-rs/issues/503
+        parse_success!(
+            "001 == \"x\" && (245/*? || 650/*?)",
+            MatcherKind::Composite {
+                lhs: Box::new(MatcherKind::Field(
+                    FieldMatcher::Control(
+                        ControlFieldMatcher::Comparison(
+                            ComparisonMatcher {
+                                tag_matcher: TagMatcher::new("001")
+                                    .unwrap(),
+                                range: None,
+                                operator: ComparisonOperator::Eq,
+                                value: Value::String("x".into()),
+                            }
+                        )
+                    )
+                )),
+                op: BooleanOp::And,
+                rhs: Box::new(MatcherKind::Group(Box::new(
+                    MatcherKind::Composite {
+                        lhs: Box::new(MatcherKind::Field(
+                            FieldMatcher::Exists(ExistsMatcher {
+                                tag_matcher: TagMatcher::new("245")
+                                    .unwrap(),
+                                indicator_matcher:
+                                    IndicatorMatcher::Wildcard,
+                                subfield_matcher: None,
+                                negated: false
+                            })
+                        )),
+                        op: BooleanOp::Or,
+                        rhs: Box::new(MatcherKind::Field(
+                            FieldMatcher::Exists(ExistsMatcher {
+                                tag_matcher: TagMatcher::new("650")
+                                    .unwrap(),
+                                indicator_matcher:
+                                    IndicatorMatcher::Wildcard,
+                                subfield_matcher: None,
+                                negated: false
+                            })
+                        )),
+                    }
+                ))),
+            }
+        );
+
+        // see https://github.com/deutsche-nationalbibliothek/marc21-rs/issues/503
+        parse_success!(
+            "(ldr.type == \"a\" || ldr.type == \"t\") && 650/*?",
+            MatcherKind::Composite {
+                lhs: Box::new(MatcherKind::Group(Box::new(
+                    MatcherKind::Composite {
+                        lhs: Box::new(MatcherKind::Leader(
+                            LeaderMatcher::new("ldr.type == \"a\"")
+                                .unwrap()
+                        )),
+                        op: BooleanOp::Or,
+                        rhs: Box::new(MatcherKind::Leader(
+                            LeaderMatcher::new("ldr.type == \"t\"")
+                                .unwrap()
+                        ))
+                    }
+                ))),
+                op: BooleanOp::And,
+                rhs: Box::new(MatcherKind::Field(
+                    FieldMatcher::Exists(ExistsMatcher {
+                        tag_matcher: TagMatcher::new("650").unwrap(),
+                        indicator_matcher: IndicatorMatcher::Wildcard,
+                        subfield_matcher: None,
+                        negated: false
+                    })
+                ))
+            }
         );
 
         Ok(())
