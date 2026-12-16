@@ -3,7 +3,6 @@ name = "marc21-stdnum"
 version = "0.1.0"
 authors.workspace = true
 repository.workspace = true
-documentation.workspace = true
 license.workspace = true
 rust-version.workspace = true
 edition.workspace = true
@@ -12,6 +11,7 @@ description = """
 A library for working with various standard numbers that commonly appear in
 bibliographic metadata or authority records.
 """
+documentation = "https://docs.rs/marc21-stdnum"
 readme = "README.md"
 categories = ["parser-implementations"]
 keywords = ["code4lib"]
