@@ -113,16 +113,65 @@ pub(crate) mod prelude {
     }
 
     /// Reads the whole file at `path`, decompressed according to its
-    /// file extension.
+    /// file extension. A compressed file must also be decompressed to
+    /// the same data by the reference tool (`gzip` or `zstd`), if it's
+    /// installed.
     pub(crate) fn read_decompressed<P: AsRef<Path>>(
         path: P,
     ) -> io::Result<Vec<u8>> {
         let path = path.as_ref();
+        let compression = Compression::from_path(path);
         let mut data = Vec::new();
-        Decoder::new(File::open(path)?, Compression::from_path(path))?
+        Decoder::new(File::open(path)?, compression)?
             .read_to_end(&mut data)?;
 
+        let reference = decompress_with_tool(path, compression)?;
+        if let Some(expected) = reference {
+            assert!(
+                data == expected,
+                "{}: differs from reference tool output",
+                path.display()
+            );
+        }
+
         Ok(data)
+    }
+
+    /// Decompresses the file at `path` with the reference tool of
+    /// `compression`. Returns `None` without compression or if the tool
+    /// isn't installed.
+    fn decompress_with_tool(
+        path: &Path,
+        compression: Compression,
+    ) -> io::Result<Option<Vec<u8>>> {
+        let program = match compression {
+            Compression::Gzip => "gzip",
+            Compression::Zstd => "zstd",
+            _ => return Ok(None),
+        };
+
+        let output = match std::process::Command::new(program)
+            .args(["-d", "-c"])
+            .arg(path)
+            .output()
+        {
+            Ok(output) => output,
+            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+                eprintln!("`{program}` not found, skipping check");
+                return Ok(None);
+            }
+            Err(e) => return Err(e),
+        };
+
+        assert!(
+            output.status.success(),
+            "`{program} -dc {}` failed ({}): {}",
+            path.display(),
+            output.status,
+            String::from_utf8_lossy(&output.stderr).trim_end()
+        );
+
+        Ok(Some(output.stdout))
     }
 
     /// Like [`read_decompressed`], but returns a string (without

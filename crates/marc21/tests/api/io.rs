@@ -1,6 +1,8 @@
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
+use std::process::{Command, Stdio};
+use std::thread;
 
 use marc21::io::{Compression, Decoder, Encoder};
 use marc21::prelude::*;
@@ -56,6 +58,57 @@ fn encode(
     encoder.finish()
 }
 
+/// Checks that the reference tool of `compression` (`gzip` or `zstd`)
+/// decompresses `data` to `expected`. Nothing is checked without
+/// compression or if the tool isn't installed.
+fn check_with_tool(
+    data: &[u8],
+    expected: &[u8],
+    compression: Compression,
+) -> TestResult {
+    let program = match compression {
+        Compression::Gzip => "gzip",
+        Compression::Zstd => "zstd",
+        _ => return Ok(()),
+    };
+
+    let mut child = match Command::new(program)
+        .args(["-d", "-c"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+    {
+        Ok(child) => child,
+        Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            eprintln!("`{program}` not found, skipping check");
+            return Ok(());
+        }
+        Err(e) => return Err(e.into()),
+    };
+
+    // Feed the input from another thread, so that neither side blocks
+    // on a full pipe.
+    let mut stdin = child.stdin.take().expect("stdin is piped");
+    let (written, output) = thread::scope(|s| {
+        let writer = s.spawn(move || stdin.write_all(data));
+        let output = child.wait_with_output();
+        (writer.join().expect("writer thread panicked"), output)
+    });
+
+    let output = output?;
+    assert!(
+        output.status.success(),
+        "`{program} -dc` failed ({}): {}",
+        output.status,
+        String::from_utf8_lossy(&output.stderr).trim_end()
+    );
+    written?;
+
+    assert!(output.stdout == expected, "`{program} -dc`: wrong data");
+    Ok(())
+}
+
 #[test]
 fn compression_from_path() {
     assert_eq!(Compression::from_path("a.mrc"), Compression::None);
@@ -83,6 +136,20 @@ fn decoder_reads_all_formats() -> TestResult {
             .read_to_end(&mut actual)?;
 
             assert_eq!(expected, actual, "{}", path.display());
+        }
+    }
+
+    Ok(())
+}
+
+#[test]
+fn reference_tools_read_test_data() -> TestResult {
+    for name in FILES {
+        let expected = fs::read(data_file(name, Compression::None))?;
+
+        for &compression in ENABLED {
+            let data = fs::read(data_file(name, compression))?;
+            check_with_tool(&data, &expected, compression)?;
         }
     }
 
@@ -171,6 +238,7 @@ fn encoder_round_trip() -> TestResult {
             let encoded = encode(&data, compression, level)?;
             let decoded = decode(&encoded, compression)?;
             assert_eq!(data, decoded, "{compression}, level {level:?}");
+            check_with_tool(&encoded, &data, compression)?;
 
             if compression == Compression::None {
                 assert_eq!(data, encoded);
@@ -199,8 +267,10 @@ fn encoder_small_writes_and_flushes() -> TestResult {
             }
         }
 
-        let decoded = decode(&encoder.finish()?, compression)?;
+        let encoded = encoder.finish()?;
+        let decoded = decode(&encoded, compression)?;
         assert_eq!(data, decoded, "{compression}");
+        check_with_tool(&encoded, &data, compression)?;
     }
 
     Ok(())
@@ -223,6 +293,31 @@ fn encoder_finishes_on_drop() -> TestResult {
             decode(&encoded, compression)?,
             "{compression}"
         );
+        check_with_tool(&encoded, &data, compression)?;
+    }
+
+    Ok(())
+}
+
+#[test]
+fn encoder_streams_can_be_concatenated() -> TestResult {
+    let ada = fs::read(data_file("ada.mrc", Compression::None))?;
+    let kla = fs::read(data_file("kla.mrc", Compression::None))?;
+    let expected = [&ada[..], &kla[..]].concat();
+
+    for &compression in ENABLED {
+        let encoded = [
+            encode(&ada, compression, None)?,
+            encode(&kla, compression, None)?,
+        ]
+        .concat();
+
+        assert_eq!(
+            decode(&encoded, compression)?,
+            expected,
+            "{compression}"
+        );
+        check_with_tool(&encoded, &expected, compression)?;
     }
 
     Ok(())
