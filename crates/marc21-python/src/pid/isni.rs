@@ -1,7 +1,7 @@
 use std::str::FromStr;
 use std::sync::OnceLock;
 
-use isni::Isni;
+use marc21_stdnum::Isni;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::pybacked::PyBackedStr;

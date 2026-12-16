@@ -602,15 +602,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "isni"
-version = "0.2.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "061b874bc10e43e8d6c2fae816e296cd9836ffe7320599e34adf4492e745c992"
-dependencies = [
- "arrayvec",
-]
-
-[[package]]
 name = "itoa"
 version = "1.0.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -734,7 +725,6 @@ dependencies = [
  "flate2",
  "indicatif",
  "isbn",
- "isni",
  "jiff",
  "marc21",
  "marc21-stdnum",
@@ -762,7 +752,6 @@ name = "marc21-python"
 version = "0.5.0"
 dependencies = [
  "isbn",
- "isni",
  "marc21",
  "marc21-stdnum",
  "pyo3",

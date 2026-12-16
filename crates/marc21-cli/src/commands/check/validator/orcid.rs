@@ -37,7 +37,7 @@ impl Orcid {
                 continue;
             };
 
-            if isni::Orcid::new(&value).is_err() {
+            if marc21_stdnum::Orcid::new(&value).is_err() {
                 outcome.add_value(&value);
                 outcome.is_error(true);
             }
