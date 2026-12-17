@@ -17,6 +17,11 @@ env:
 jobs:
   test:
     runs-on: ${{ matrix.target.os }}
+    defaults:
+      run:
+        # PowerShell (the Windows default) only fails a step if its
+        # last command fails, hiding failed tests.
+        shell: bash
     strategy:
       fail-fast: false
       matrix:

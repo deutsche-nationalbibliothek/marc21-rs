@@ -1,2 +1,5 @@
 *.mrc linguist-documentation
 contrib/** linguist-vendored
+# Test data is compared byte for byte, so check it out unchanged (no
+# CRLF conversion on Windows).
+tests/data/** -text

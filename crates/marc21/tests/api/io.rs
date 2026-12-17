@@ -1,13 +1,12 @@
 use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::PathBuf;
-use std::process::{Command, Stdio};
-use std::thread;
 
 use marc21::io::{Compression, Decoder, Encoder};
 use marc21::prelude::*;
 
 use crate::prelude::*;
+use crate::reference_tools;
 
 /// Test data files that exist uncompressed and in every compression
 /// format. The compressed files were written by the respective
@@ -59,53 +58,19 @@ fn encode(
 }
 
 /// Checks that the reference tool of `compression` (`gzip` or `zstd`)
-/// decompresses `data` to `expected`. Nothing is checked without
-/// compression or if the tool isn't installed.
+/// decompresses `data` to `expected`, see
+/// [`reference_tools::decompress`].
 fn check_with_tool(
     data: &[u8],
     expected: &[u8],
     compression: Compression,
 ) -> TestResult {
-    let program = match compression {
-        Compression::Gzip => "gzip",
-        Compression::Zstd => "zstd",
-        _ => return Ok(()),
-    };
-
-    let mut child = match Command::new(program)
-        .args(["-d", "-c"])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
+    if let Some(output) =
+        reference_tools::decompress(data, compression)?
     {
-        Ok(child) => child,
-        Err(e) if e.kind() == io::ErrorKind::NotFound => {
-            eprintln!("`{program}` not found, skipping check");
-            return Ok(());
-        }
-        Err(e) => return Err(e.into()),
-    };
+        assert!(output == expected, "{compression:?}: wrong data");
+    }
 
-    // Feed the input from another thread, so that neither side blocks
-    // on a full pipe.
-    let mut stdin = child.stdin.take().expect("stdin is piped");
-    let (written, output) = thread::scope(|s| {
-        let writer = s.spawn(move || stdin.write_all(data));
-        let output = child.wait_with_output();
-        (writer.join().expect("writer thread panicked"), output)
-    });
-
-    let output = output?;
-    assert!(
-        output.status.success(),
-        "`{program} -dc` failed ({}): {}",
-        output.status,
-        String::from_utf8_lossy(&output.stderr).trim_end()
-    );
-    written?;
-
-    assert!(output.stdout == expected, "`{program} -dc`: wrong data");
     Ok(())
 }
 
