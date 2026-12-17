@@ -27,13 +27,17 @@ impl DvrfWriter {
         &mut self,
         record: Record,
     ) -> Result<(), CliError> {
-        self.doc.write_record(
-            dvrf::Record::new()
-                .with_position("id", &record.cn)
-                .with_message(record.message)
-                .with_level(record.level)
-                .with_type(record.rule),
-        );
+        let mut rec = dvrf::Record::new()
+            .with_position("position", &record.position)
+            .with_message(record.message)
+            .with_level(record.level)
+            .with_type(record.rule);
+
+        if let Some(ref cn) = record.control_number {
+            rec = rec.with_position("cn", cn);
+        }
+
+        self.doc.write_record(rec);
 
         Ok(())
     }

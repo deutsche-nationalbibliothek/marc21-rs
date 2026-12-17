@@ -58,15 +58,15 @@ impl Check {
         let mut progress = Progress::new(self.common.progress);
         let options = MatchOptions::from(&self.filter_opts);
         let filter = self.filter_opts.filter()?;
+        let mut position = 0;
         let mut count = 0;
-        let mut line = 0;
 
         'outer: for path in self.input.iter() {
             let mut reader = MarcReadOptions::default()
                 .try_into_reader_from_path(path)?;
 
             while let Some(result) = reader.next_byte_record() {
-                line += 1;
+                position += 1;
 
                 match result {
                     Err(ReadMarcError::Parse(_))
@@ -76,7 +76,7 @@ impl Check {
                         continue;
                     }
                     Err(e) => {
-                        return Err(CliError::from_parse(e, line));
+                        return Err(CliError::from_parse(e, position));
                     }
                     Ok(ref record) => {
                         progress.update(false);
@@ -92,7 +92,7 @@ impl Check {
                         }
 
                         for rs in rulesets.iter() {
-                            rs.validate(record, &mut writer)?;
+                            rs.validate(record, position, &mut writer)?;
                         }
 
                         count += 1;
