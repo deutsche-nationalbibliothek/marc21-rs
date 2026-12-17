@@ -7,6 +7,7 @@ use crate::commands::check::validator::{CommonOpts, Outcome};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Isni {
     path: Path,
 

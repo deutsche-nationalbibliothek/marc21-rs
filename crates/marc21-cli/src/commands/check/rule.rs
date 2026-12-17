@@ -15,6 +15,7 @@ use crate::unicode::NormalizationForm::{self, Nfc, Nfd, Nfkc, Nfkd};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
 pub(crate) struct RuleSet {
     pub(crate) scope: Option<RecordMatcher>,
 
@@ -78,6 +79,7 @@ impl RuleSet {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Rule {
     #[serde(skip)]
     pub(crate) id: String,

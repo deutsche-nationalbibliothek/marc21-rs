@@ -44,6 +44,7 @@ impl Outcome {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
 pub(crate) struct CommonOpts {
     scope: Option<RecordMatcher>,
     #[serde(default)]

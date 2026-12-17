@@ -14,6 +14,7 @@ enum Format {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
 pub(crate) struct Isbn {
     path: Path,
 
