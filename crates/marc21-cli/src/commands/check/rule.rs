@@ -1,7 +1,7 @@
-use std::collections::HashMap;
 use std::fs::read_to_string;
 use std::path::{Path, PathBuf};
 
+use indexmap::IndexMap;
 use marc21::matcher::RecordMatcher;
 use serde::Deserialize;
 use unicode_normalization::UnicodeNormalization;
@@ -20,7 +20,7 @@ pub(crate) struct RuleSet {
     pub(crate) scope: Option<RecordMatcher>,
 
     #[serde(rename = "rule", default)]
-    pub(crate) rules: HashMap<String, Rule>,
+    pub(crate) rules: IndexMap<String, Rule>,
 
     #[serde(skip)]
     path: PathBuf,
