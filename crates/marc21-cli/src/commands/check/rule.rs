@@ -61,6 +61,7 @@ impl RuleSet {
     pub(crate) fn validate(
         &self,
         record: &ByteRecord,
+        position: usize,
         writer: &mut Writer,
     ) -> Result<(), CliError> {
         if let Some(ref matcher) = self.scope
@@ -70,7 +71,7 @@ impl RuleSet {
         }
 
         for rule in self.rules.values() {
-            rule.validate(record, writer)?;
+            rule.validate(record, position, writer)?;
         }
 
         Ok(())
@@ -79,7 +80,6 @@ impl RuleSet {
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-#[serde(deny_unknown_fields)]
 pub(crate) struct Rule {
     #[serde(skip)]
     pub(crate) id: String,
@@ -104,6 +104,7 @@ impl Rule {
     pub(crate) fn validate(
         &self,
         record: &ByteRecord,
+        position: usize,
         writer: &mut Writer,
     ) -> Result<(), CliError> {
         let result = match self.validator {
@@ -136,11 +137,10 @@ impl Rule {
                 message,
                 level: self.level.clone(),
                 rule: self.id.clone(),
-                cn: record
+                control_number: record
                     .control_number()
-                    .expect("missing control number")
-                    .to_str_unchecked()
-                    .to_string(),
+                    .map(|value| value.to_str_unchecked().to_string()),
+                position: position.to_string(),
             })?
         }
 

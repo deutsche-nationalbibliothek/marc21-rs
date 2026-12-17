@@ -15,7 +15,9 @@ impl CsvWriter {
         wtr: utils::Writer,
     ) -> Result<Self, CliError> {
         let mut wtr = WriterBuilder::default().from_writer(wtr);
-        wtr.write_record(["cn", "rule", "level", "message"])?;
+        wtr.write_record([
+            "cn", "rule", "level", "message", "position",
+        ])?;
 
         Ok(Self { wtr })
     }
@@ -26,10 +28,11 @@ impl CsvWriter {
         record: Record,
     ) -> Result<(), CliError> {
         self.wtr.write_record(&[
-            record.cn,
+            record.control_number.unwrap_or_default(),
             record.rule,
             record.level.to_string(),
             record.message,
+            record.position,
         ])?;
 
         Ok(())
