@@ -199,6 +199,9 @@ impl<W: Write> Encoder<W> {
     /// `level` is `None`, the default level of the format is used. The
     /// level is ignored if there is no compression.
     ///
+    /// Zstandard compression runs in background worker threads, one per
+    /// available CPU, while the data is written.
+    ///
     /// # Errors
     ///
     /// Fails with [`io::ErrorKind::InvalidInput`] if the level isn't

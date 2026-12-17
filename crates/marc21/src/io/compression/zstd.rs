@@ -1,31 +1,21 @@
 //! Zstandard (`*.zst`) compression.
 
-use std::io::{self, BufRead, BufReader, Read, Write};
+use std::fmt::{self, Debug};
+use std::io::{self, BufReader, Read, Write};
+use std::num::NonZero;
+use std::thread;
 
-use mzstd::{
-    Compressor, DecodeOperation, DecoderSessionOwned, DecoderStatus,
-    Decompressor, EncoderConfig, EncoderSessionOwned, EncoderStatus,
-    Level, Operation, StreamConfig,
-};
+use ::zstd::stream::{read, write};
+use ::zstd::{DEFAULT_COMPRESSION_LEVEL, compression_level_range};
 
 use super::{Compression, invalid_level};
 
-/// Size of the decoder's input buffer (`ZSTD_DStreamInSize`): a full
-/// block plus its header.
-const INPUT_BUFFER_SIZE: usize = (1 << 17) + 3;
-
-/// Size of the encoder's output buffer (`ZSTD_CStreamOutSize`): room
-/// for a full compressed block, its header and a checksum, so that
-/// blocks are compressed straight into it.
-const OUTPUT_BUFFER_SIZE: usize = (1 << 17) + ((1 << 17) >> 8) + 3 + 4;
-
 /// Creates a decoder, which decompresses data read from `source`.
 pub(super) fn decoder<R: Read>(source: R) -> io::Result<Decoder<R>> {
-    Ok(Decoder {
-        session: Decompressor::default().into_session(),
-        source: BufReader::with_capacity(INPUT_BUFFER_SIZE, source),
-        pending_error: None,
-    })
+    // Wraps `source` in a `BufReader` of the size zstd prefers
+    // (`ZSTD_DStreamInSize`). Concatenated frames are decoded as one
+    // stream.
+    read::Decoder::new(source).map(Decoder)
 }
 
 /// Creates an encoder with the given compression `level`
@@ -35,86 +25,46 @@ pub(super) fn encoder<W: Write>(
     sink: W,
     level: Option<i32>,
 ) -> io::Result<Encoder<W>> {
-    let level = match level {
-        None => Level::DEFAULT,
-        Some(level) => Level::try_from(level).map_err(|_| {
-            invalid_level(
-                Compression::Zstd,
-                level,
-                Level::MIN.get()..=Level::MAX.get(),
-            )
-        })?,
-    };
+    let level = level.unwrap_or(DEFAULT_COMPRESSION_LEVEL);
+    let supported = compression_level_range();
+    if !supported.contains(&level) {
+        return Err(invalid_level(Compression::Zstd, level, supported));
+    }
+
+    let mut encoder = write::Encoder::new(sink, level)?;
 
     // Like the `zstd` command line tool, store a checksum of the
     // content, so that corrupt files are detected on reading.
-    let config = EncoderConfig::default()
-        .with_level(level)
-        .with_checksum(true);
-    let session = Compressor::new(config)
-        .map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?
-        .into_session(StreamConfig::default());
+    encoder.include_checksum(true)?;
 
-    Ok(Encoder {
-        session,
-        sink,
-        buffer: vec![0; OUTPUT_BUFFER_SIZE].into_boxed_slice(),
-    })
+    // Compress in worker threads, one per available CPU. Even a single
+    // worker overlaps compression with writing to the sink. The output
+    // doesn't depend on the number of workers.
+    let workers =
+        thread::available_parallelism().map_or(1, NonZero::get);
+    encoder.multithread(u32::try_from(workers).unwrap_or(u32::MAX))?;
+
+    Ok(Encoder(encoder))
 }
 
 /// Decompresses a Zstandard stream read from `R`.
-#[derive(Debug)]
-pub(super) struct Decoder<R> {
-    session: DecoderSessionOwned,
-    source: BufReader<R>,
-    /// A decode error that is reported after the output decoded before
-    /// it has been returned.
-    pending_error: Option<io::Error>,
-}
+pub(super) struct Decoder<R: Read>(
+    read::Decoder<'static, BufReader<R>>,
+);
 
 impl<R: Read> Read for Decoder<R> {
-    fn read(&mut self, output: &mut [u8]) -> io::Result<usize> {
-        if output.is_empty() {
-            return Ok(0);
-        }
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.0.read(buf)
+    }
 
-        if let Some(error) = self.pending_error.take() {
-            return Err(error);
-        }
+    fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
+        self.0.read_to_end(buf)
+    }
+}
 
-        // Each iteration either returns or has consumed all buffered
-        // input, so that `fill_buf` reads more from the source.
-        loop {
-            let input = self.source.fill_buf()?;
-            let operation = if input.is_empty() {
-                DecodeOperation::Finish
-            } else {
-                DecodeOperation::Process
-            };
-
-            match self.session.process(input, output, operation) {
-                Ok(progress) => {
-                    self.source.consume(progress.consumed);
-                    if progress.produced > 0
-                        || progress.status == DecoderStatus::Finished
-                    {
-                        return Ok(progress.produced);
-                    }
-                }
-                Err(failure) => {
-                    // The session stays failed; later calls report an
-                    // error as well.
-                    self.source.consume(failure.consumed);
-                    let error = io::Error::from(failure.error);
-                    if failure.produced == 0 {
-                        return Err(error);
-                    }
-
-                    self.pending_error = Some(error);
-                    return Ok(failure.produced);
-                }
-            }
-        }
+impl<R: Read> Debug for Decoder<R> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Decoder").finish_non_exhaustive()
     }
 }
 
@@ -122,82 +72,37 @@ impl<R: Read> Read for Decoder<R> {
 ///
 /// The frame is only complete after [`Encoder::try_finish`] or
 /// [`Encoder::finish`].
-#[derive(Debug)]
-pub(super) struct Encoder<W: Write> {
-    session: EncoderSessionOwned,
-    sink: W,
-    buffer: Box<[u8]>,
-}
+pub(super) struct Encoder<W: Write>(write::Encoder<'static, W>);
 
 impl<W: Write> Encoder<W> {
-    /// Ends the frame and flushes the sink.
+    /// Ends the frame and flushes the sink. Calling it again after it
+    /// succeeded only flushes the sink.
     pub(super) fn try_finish(&mut self) -> io::Result<()> {
-        if !self.session.is_finished() {
-            self.run(&[], Operation::End)?;
-        }
-
-        self.sink.flush()
+        self.0.do_finish()?;
+        self.0.get_mut().flush()
     }
 
     /// Ends the frame and returns the sink.
     pub(super) fn finish(mut self) -> io::Result<W> {
         self.try_finish()?;
-        Ok(self.sink)
-    }
-
-    /// Runs `operation` on `input` until the session needs more
-    /// input, writing all compressed output to the sink. Returns the
-    /// number of input bytes consumed.
-    fn run(
-        &mut self,
-        mut input: &[u8],
-        operation: Operation,
-    ) -> io::Result<usize> {
-        let mut consumed = 0;
-
-        loop {
-            let progress = self
-                .session
-                .process(input, &mut self.buffer, operation)
-                .map_err(io::Error::other)?;
-
-            consumed += progress.consumed;
-            input = &input[progress.consumed..];
-            self.sink.write_all(&self.buffer[..progress.produced])?;
-
-            match progress.status {
-                EncoderStatus::NeedsOutput => {}
-                EncoderStatus::Finished => return Ok(consumed),
-                EncoderStatus::NeedsInput => {
-                    if operation != Operation::Continue
-                        || input.is_empty()
-                    {
-                        return Ok(consumed);
-                    }
-                }
-            }
-        }
+        self.0.finish()
     }
 }
 
 impl<W: Write> Write for Encoder<W> {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        if self.session.is_finished() {
-            return Err(io::Error::other(
-                "the Zstandard frame has already been finished",
-            ));
-        }
-
-        self.run(buf, Operation::Continue)
+        self.0.write(buf)
     }
 
     /// Makes everything written so far decodable (ending the current
     /// block early) and flushes the sink.
     fn flush(&mut self) -> io::Result<()> {
-        if !self.session.is_finished() {
-            self.run(&[], Operation::Flush)?;
-        }
+        self.0.flush()
+    }
+}
 
-        self.sink.flush()
+impl<W: Write> Debug for Encoder<W> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Encoder").finish_non_exhaustive()
     }
 }
