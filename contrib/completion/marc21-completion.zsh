@@ -46,7 +46,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -73,7 +73,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-a[Append to the given file, do not overwrite]' \
 '--append[Append to the given file, do not overwrite]' \
 '-s[Skip invalid records that can'\''t be decoded]' \
@@ -102,7 +102,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-a[Append to the given file, do not overwrite]' \
 '--append[Append to the given file, do not overwrite]' \
 '-s[Skip invalid records that can'\''t be decoded]' \
@@ -130,7 +130,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -156,7 +156,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -183,7 +183,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -209,7 +209,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '--tsv[Write output tab-separated (TSV)]' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
@@ -235,7 +235,7 @@ _arguments "${_arguments_options[@]}" : \
 '--filter-normalization=[Transliterate the given filter expression into the specified Unicode normal form]:form:(nfd nfkd nfc nfkc)' \
 '-o+[Write output to FILENAME instead of stdout]:filename:_files' \
 '--output=[Write output to FILENAME instead of stdout]:filename:_files' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-v[Inverts the specified filter criterion, which means that only records that do not match the criterion are returned]' \
@@ -272,7 +272,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-u[This flag ensures that all values generated for a record are counted only once in the frequency table]' \
 '--unique[This flag ensures that all values generated for a record are counted only once in the frequency table]' \
 '-r[Sort results in reverse order]' \
@@ -315,7 +315,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-u[This flag ensures that all values generated for a record are counted only once in the frequency table]' \
 '--unique[This flag ensures that all values generated for a record are counted only once in the frequency table]' \
 '-r[Sort results in reverse order]' \
@@ -352,7 +352,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -380,7 +380,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-i[If this flag is set, matching will be performed case insensitive]' \
 '--ignore-case[If this flag is set, matching will be performed case insensitive]' \
 '-v[Inverts the specified regular expression, which means that only records that do not match the criterion are returned]' \
@@ -411,7 +411,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '--tsv[Write output tab-separated (TSV)]' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
@@ -426,7 +426,7 @@ _arguments "${_arguments_options[@]}" : \
 _arguments "${_arguments_options[@]}" : \
 '-o+[Write output to FILENAME instead of stdout]:FILENAME:_files' \
 '--output=[Write output to FILENAME instead of stdout]:FILENAME:_files' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-p[If set, show a progress bar]' \
 '--progress[If set, show a progress bar]' \
 '-h[Print help]' \
@@ -436,8 +436,8 @@ _arguments "${_arguments_options[@]}" : \
 ;;
 (partition)
 _arguments "${_arguments_options[@]}" : \
-'-t+[A template for naming the individual partitions. The placeholder \`{}\` is replaced by the value of the path expression. If the template ends with the suffix \`.gz\`, the partitions are compressed in Gzip format]:template:_default' \
-'--template=[A template for naming the individual partitions. The placeholder \`{}\` is replaced by the value of the path expression. If the template ends with the suffix \`.gz\`, the partitions are compressed in Gzip format]:template:_default' \
+'-t+[A template for naming the individual partitions. The placeholder \`{}\` is replaced by the value of the path expression. If the template ends with the suffix \`.gz\` or \`.zst\`, the partitions are compressed in Gzip or Zstandard format, respectively]:template:_default' \
+'--template=[A template for naming the individual partitions. The placeholder \`{}\` is replaced by the value of the path expression. If the template ends with the suffix \`.gz\` or \`.zst\`, the partitions are compressed in Gzip or Zstandard format, respectively]:template:_default' \
 '-o+[Write output to <path>; by default all partitions are written to the current working directory]:path:_files' \
 '--output=[Write output to <path>; by default all partitions are written to the current working directory]:path:_files' \
 '--query-normalization=[Transliterate all query/path expression into the specified Unicode normal form]:form:(nfd nfkd nfc nfkc)' \
@@ -452,7 +452,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -466,7 +466,7 @@ _arguments "${_arguments_options[@]}" : \
 (print)
 _arguments "${_arguments_options[@]}" : \
 '--translit=[Transliterate the output into the specified Unicode normal form]:form:(nfd nfkd nfc nfkc)' \
-'--format=[Choose between the standard output format (\`default\`) and the Mnemonic MARC Text File Format (\`mnemonic\`). If no explicit selection is made, the \`mnemonic\` format is used for file extensions \`.mrk\` and \`.mrk.gz\`; otherwise, the output is in the standard format]:format:(mnemonic default)' \
+'--format=[Choose between the standard output format (\`default\`) and the Mnemonic MARC Text File Format (\`mnemonic\`). If no explicit selection is made, the \`mnemonic\` format is used for file extensions \`.mrk\`, \`.mrk.gz\` and \`.mrk.zst\`; otherwise, the output is in the standard format]:format:(mnemonic default)' \
 '-o+[Write output to <path> instead of stdout]:path:_files' \
 '--output=[Write output to <path> instead of stdout]:path:_files' \
 '--query-normalization=[Transliterate all query/path expression into the specified Unicode normal form]:form:(nfd nfkd nfc nfkc)' \
@@ -481,7 +481,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -508,7 +508,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \
@@ -539,7 +539,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '(--merge)--squash[Whether to squash all values of a repeated subfield into a single value or not. The separator can be specified by the \`--separator\` option]' \
 '(--squash)--merge[If set, all values of a column are merged into a single value. The separator can be specified by the \`--separator\`]' \
 '--tsv[Write output tab-separated (TSV)]' \
@@ -573,7 +573,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '--normalize[Whether to normalize (canonicalize) the SKOS/RDF graph or not. This options requires the N-Quads output format]' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
@@ -601,7 +601,7 @@ _arguments "${_arguments_options[@]}" : \
 '*--deny-list=[Ignores all records that are listed in one of the deny lists]:filename:_files' \
 '--filter-list-source=[Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used]:path:_default' \
 '--filter-list-column=[Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name \`cn\` is used]:FILTER_LIST_COLUMN:_default' \
-'--compression=[Specify compression level]:n:_default' \
+'--compression=[Specify the compression level of Gzip (\`*.gz\`) and Zstandard (\`*.zst\`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3]:n:_default' \
 '-s[Skip invalid records that can'\''t be decoded]' \
 '--skip-invalid[Skip invalid records that can'\''t be decoded]' \
 '-p[If set, show a progress bar]' \

@@ -41,12 +41,13 @@ pub(crate) struct Filter {
     /// are supported, optionally compressed with Gzip (*.gz) or
     /// Zstandard (*.zst). Unless otherwise specified
     /// (`--filter-list-source`), the values from the allow lists are
-    /// compared against the control number from control field 001. When
-    /// processing CSV files, the column labeled `cn` is selected by
-    /// default for reading the values. A different column name can be
-    /// specified using the `--filter-list-column` option. Note that, if
-    /// the allow list is empty, all records are blocked. With more than
-    /// one allow list, the filter list is made up of all partial lists.
+    /// compared against the control number from control field 001.
+    /// When processing CSV files, the column labeled `cn` is selected
+    /// by default for reading the values. A different column name can
+    /// be specified using the `--filter-list-column` option. Note
+    /// that, if the allow list is empty, all records are blocked. With
+    /// more than one allow list, the filter list is made up of all
+    /// partial lists.
     #[arg(long = "allow-list", short = 'A', value_name = "filename")]
     allow: Vec<PathBuf>,
 
@@ -56,12 +57,13 @@ pub(crate) struct Filter {
     /// are supported, optionally compressed with Gzip (*.gz) or
     /// Zstandard (*.zst). Unless otherwise specified
     /// (`--filter-list-source`), the values from the allow lists are
-    /// compared against the control number from control field 001. When
-    /// processing CSV files, the column labeled `cn` is selected by
-    /// default for reading the values. A different column name can be
-    /// specified using the `--filter-list-column` option. Note that, if
-    /// the deny list is empty, no records are discarded. With more than
-    /// one deny list, the filter list is made up of all partial lists.
+    /// compared against the control number from control field 001.
+    /// When processing CSV files, the column labeled `cn` is selected
+    /// by default for reading the values. A different column name can
+    /// be specified using the `--filter-list-column` option. Note
+    /// that, if the deny list is empty, no records are discarded. With
+    /// more than one deny list, the filter list is made up of all
+    /// partial lists.
     #[arg(long = "deny-list", short = 'D', value_name = "filename")]
     deny: Vec<PathBuf>,
 

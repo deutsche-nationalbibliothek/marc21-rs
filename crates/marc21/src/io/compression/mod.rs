@@ -34,14 +34,8 @@ impl Compression {
     /// ```rust
     /// use marc21::io::Compression;
     ///
-    /// assert_eq!(
-    ///     Compression::from_path("ada.mrc"),
-    ///     Compression::None
-    /// );
-    /// assert_eq!(
-    ///     Compression::from_path("ada.mrc.gz"),
-    ///     Compression::Gzip
-    /// );
+    /// assert_eq!(Compression::from_path("ada.mrc"), Compression::None);
+    /// assert_eq!(Compression::from_path("ada.mrc.gz"), Compression::Gzip);
     /// assert_eq!(
     ///     Compression::from_path("ada.mrc.zst"),
     ///     Compression::Zstd
