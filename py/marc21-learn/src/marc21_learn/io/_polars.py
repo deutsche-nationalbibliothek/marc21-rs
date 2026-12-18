@@ -121,8 +121,8 @@ def scan_marc21(
     Parameters
     ----------
     sources
-        Path(s) to MARC21 files. Files with `.gz` suffix (compressed in
-        Gzip format) are automatically decompressed.
+        Path(s) to MARC21 files. Files with `.gz` (Gzip) or `.zst`
+        (Zstandard) suffix are automatically decompressed.
 
     query
         A query that defines the projection to be performed.
@@ -239,8 +239,8 @@ def read_marc21(
     Parameters
     ----------
     sources
-        Path(s) to MARC21 files. Files with `.gz` suffix (compressed in
-        Gzip format) are automatically decompressed.
+        Path(s) to MARC21 files. Files with `.gz` (Gzip) or `.zst`
+        (Zstandard) suffix are automatically decompressed.
 
     query
         A query that defines the projection to be performed.

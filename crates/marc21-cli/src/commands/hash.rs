@@ -35,19 +35,13 @@ impl Hash {
         let mut count = 0;
         let mut line = 0;
 
-        let separator = if self.tsv {
+        let separator = if self.tsv
+            || self
+                .output
+                .as_ref()
+                .is_some_and(|p| has_extension(p, "tsv"))
+        {
             b'\t'
-        } else if let Some(ref path) = self.output {
-            let filename = path.file_name().unwrap_or_default();
-            let filename_str = filename.to_str().unwrap_or_default();
-
-            if filename_str.ends_with(".tsv")
-                || filename_str.ends_with(".tsv.gz")
-            {
-                b'\t'
-            } else {
-                b','
-            }
         } else {
             b','
         };
@@ -118,7 +112,8 @@ impl Hash {
         }
 
         progress.finish();
-        wtr.flush()?;
+        let wtr = wtr.into_inner().map_err(|e| e.into_error())?;
+        wtr.finish()?;
 
         Ok(())
     }

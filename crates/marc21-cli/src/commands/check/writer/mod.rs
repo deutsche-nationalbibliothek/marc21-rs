@@ -5,7 +5,7 @@ use crate::commands::check::writer::csv::CsvWriter;
 use crate::commands::check::writer::dvrf::DvrfWriter;
 use crate::commands::check::writer::text::TextWriter;
 use crate::error::CliError;
-use crate::utils::WriterBuilder;
+use crate::utils::{WriterBuilder, has_extension};
 
 mod csv;
 mod dvrf;
@@ -24,26 +24,16 @@ impl Writer {
         let wtr = WriterBuilder::default()
             .try_from_path_or_stdout(output.clone())?;
 
-        let filename = output
-            .clone()
-            .and_then(|path| path.to_str().map(|s| s.to_owned()))
-            .unwrap_or_default();
+        let is = |ext| {
+            output.as_ref().is_some_and(|p| has_extension(p, ext))
+        };
 
-        let writer = if output.is_none()
-            || filename.ends_with(".csv.gz")
-            || filename.ends_with(".csv")
-        {
+        // Use DVRF output by default (incl. `*.json`)
+        let writer = if output.is_none() || is("csv") {
             CsvWriter::from_writer(wtr)?.into()
-        } else if filename.ends_with(".txt.gz")
-            || filename.ends_with(".txt")
-        {
+        } else if is("txt") {
             TextWriter::from_writer(wtr)?.into()
-        } else if filename.ends_with(".json.gz")
-            || filename.ends_with(".json")
-        {
-            DvrfWriter::from_writer(wtr)?.into()
         } else {
-            // Use DVRF output by default
             DvrfWriter::from_writer(wtr)?.into()
         };
 

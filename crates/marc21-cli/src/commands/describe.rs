@@ -112,19 +112,15 @@ impl Describe {
             return Ok(());
         }
 
-        let filename = if let Some(ref path) = self.output {
-            path.to_str().unwrap_or_default()
-        } else {
-            ""
-        };
-
         let output = WriterBuilder::default()
             .with_compression(self.common.compression)
             .try_from_path_or_stdout(self.output.clone())?;
 
         let delimiter = if self.tsv
-            || filename.ends_with(".tsv")
-            || filename.ends_with(".tsv.gz")
+            || self
+                .output
+                .as_ref()
+                .is_some_and(|p| has_extension(p, "tsv"))
         {
             b'\t'
         } else {
@@ -169,6 +165,8 @@ impl Describe {
         }
 
         progress.finish();
+        let wtr = wtr.into_inner().map_err(|e| e.into_error())?;
+        wtr.finish()?;
 
         Ok(())
     }

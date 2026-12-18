@@ -1,7 +1,5 @@
-use std::fs::{File, read_to_string};
-use std::io::Read;
+use std::fs::read_to_string;
 
-use flate2::read::GzDecoder;
 use sophia::api::source::TripleSource;
 use sophia::inmem::graph::LightGraph;
 use sophia::turtle::parser::turtle;
@@ -60,10 +58,11 @@ fn skosify_stdout() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn skosify_output() -> TestResult {
+compression_tests!(skosify_output);
+
+fn skosify_output(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("ada.ttl");
+    let output = temp_dir.child(compressed("ada.ttl", compression));
     let config = temp_dir.child("config.toml");
     config.write_str(CONFIG)?;
 
@@ -71,7 +70,7 @@ fn skosify_output() -> TestResult {
     let assert = cmd
         .arg("skosify")
         .args(["-c", config.to_str().unwrap()])
-        .arg(data_dir().join("ada.mrc.gz"))
+        .arg(data_file("ada.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -82,18 +81,18 @@ fn skosify_output() -> TestResult {
         .stderr(predicates::str::is_empty());
 
     let expected = read_to_string(data_dir().join("ada.ttl"))?;
-    let actual = read_to_string(output)?;
+    let actual = read_decompressed_to_string(output.path())?;
     assert!(isomorphic_graphs(&expected, &actual));
 
     temp_dir.close()?;
     Ok(())
 }
 
-#[test]
-fn skosify_gzip() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("ada.ttl.gz");
+compression_tests!(skosify_output_nt);
 
+fn skosify_output_nt(compression: Compression) -> TestResult {
+    let temp_dir = TempDir::new()?;
+    let output = temp_dir.child(compressed("ada.nt", compression));
     let config = temp_dir.child("config.toml");
     config.write_str(CONFIG)?;
 
@@ -101,7 +100,7 @@ fn skosify_gzip() -> TestResult {
     let assert = cmd
         .arg("skosify")
         .args(["-c", config.to_str().unwrap()])
-        .arg(data_dir().join("ada.mrc.gz"))
+        .arg(data_file("ada.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -111,13 +110,12 @@ fn skosify_gzip() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut data = Vec::new();
-    gz.read_to_end(&mut data)?;
+    let expected = read_to_string(data_dir().join("ada.nt"))?;
+    let actual = read_decompressed_to_string(output.path())?;
 
-    let expected = read_to_string(data_dir().join("ada.ttl"))?;
-    let actual = String::from_utf8(data)?;
-
+    // The format is derived from the filename: N-Triples, not Turtle
+    // (which the parser in `isomorphic_graphs` accepts as well).
+    assert!(!actual.contains("PREFIX"));
     assert!(isomorphic_graphs(&expected, &actual));
 
     temp_dir.close()?;

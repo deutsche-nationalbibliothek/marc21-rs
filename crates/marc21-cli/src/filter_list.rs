@@ -1,15 +1,15 @@
 use std::collections::BTreeSet;
 use std::fs::File;
-use std::io::{BufReader, Read};
 use std::path::PathBuf;
 
-use flate2::read::GzDecoder;
+use marc21::io::{Compression, Decoder};
 use marc21::{ByteRecord, Path};
 use unicode_normalization::UnicodeNormalization;
 
 use crate::cli::FilterOpts;
 use crate::error::CliError;
 use crate::unicode::NormalizationForm;
+use crate::utils::has_extension;
 
 #[derive(Debug, Default)]
 pub(crate) struct FilterListBuilder {
@@ -107,19 +107,13 @@ where
 
     for path in paths {
         let path = path.as_ref();
-        let path_str = path.to_str().unwrap_or_default();
-        let mut has_headers = true;
+        let has_headers = !has_extension(path, "txt");
         let mut index = 0;
 
-        let inner: Box<dyn Read> = if path_str.ends_with(".gz") {
-            Box::new(GzDecoder::new(File::open(path)?))
-        } else {
-            Box::new(BufReader::new(File::open(path)?))
-        };
-
-        if path_str.ends_with(".txt") || path_str.ends_with(".txt.gz") {
-            has_headers = false;
-        }
+        let inner = Decoder::new(
+            File::open(path)?,
+            Compression::from_path(path),
+        )?;
 
         let mut rdr = csv::ReaderBuilder::new()
             .has_headers(has_headers)

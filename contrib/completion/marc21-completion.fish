@@ -65,7 +65,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand check" -s A -l allow-list 
 complete -c marc21 -n "__fish_marc21_using_subcommand check" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand check" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand check" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand check" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand check" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand check" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand check" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand check" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -86,7 +86,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand concat" -s A -l allow-list
 complete -c marc21 -n "__fish_marc21_using_subcommand concat" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand concat" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand concat" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand concat" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand concat" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand concat" -s a -l append -d 'Append to the given file, do not overwrite'
 complete -c marc21 -n "__fish_marc21_using_subcommand concat" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand concat" -s p -l progress -d 'If set, show a progress bar'
@@ -108,7 +108,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand cat" -s A -l allow-list -d
 complete -c marc21 -n "__fish_marc21_using_subcommand cat" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand cat" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand cat" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand cat" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand cat" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand cat" -s a -l append -d 'Append to the given file, do not overwrite'
 complete -c marc21 -n "__fish_marc21_using_subcommand cat" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand cat" -s p -l progress -d 'If set, show a progress bar'
@@ -129,7 +129,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand count" -s A -l allow-list 
 complete -c marc21 -n "__fish_marc21_using_subcommand count" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand count" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand count" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand count" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand count" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand count" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand count" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand count" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -149,7 +149,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -s A -l allow-list -d
 complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand cnt" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -171,7 +171,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -s A -l allow-list 
 complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand dedup" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -191,7 +191,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand describe" -s A -l allow-li
 complete -c marc21 -n "__fish_marc21_using_subcommand describe" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand describe" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand describe" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand describe" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand describe" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand describe" -l tsv -d 'Write output tab-separated (TSV)'
 complete -c marc21 -n "__fish_marc21_using_subcommand describe" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand describe" -s p -l progress -d 'If set, show a progress bar'
@@ -211,7 +211,7 @@ nfkd\t''
 nfc\t''
 nfkc\t''"
 complete -c marc21 -n "__fish_marc21_using_subcommand filter" -s o -l output -d 'Write output to FILENAME instead of stdout' -r -F
-complete -c marc21 -n "__fish_marc21_using_subcommand filter" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand filter" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand filter" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand filter" -s v -l invert-match -d 'Inverts the specified filter criterion, which means that only records that do not match the criterion are returned'
 complete -c marc21 -n "__fish_marc21_using_subcommand filter" -s p -l progress -d 'If set, show a progress bar'
@@ -240,7 +240,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -s A -l allow-l
 complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -s u -l unique -d 'This flag ensures that all values generated for a record are counted only once in the frequency table'
 complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -s r -l reverse -d 'Sort results in reverse order'
 complete -c marc21 -n "__fish_marc21_using_subcommand frequency" -l relative -d 'Compute relative frequencies instead of absolute frequencies'
@@ -274,7 +274,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand freq" -s A -l allow-list -
 complete -c marc21 -n "__fish_marc21_using_subcommand freq" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand freq" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand freq" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand freq" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand freq" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand freq" -s u -l unique -d 'This flag ensures that all values generated for a record are counted only once in the frequency table'
 complete -c marc21 -n "__fish_marc21_using_subcommand freq" -s r -l reverse -d 'Sort results in reverse order'
 complete -c marc21 -n "__fish_marc21_using_subcommand freq" -l relative -d 'Compute relative frequencies instead of absolute frequencies'
@@ -301,7 +301,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -s A -l allow-lis
 complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand glimpse" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -322,7 +322,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand grep" -s A -l allow-list -
 complete -c marc21 -n "__fish_marc21_using_subcommand grep" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand grep" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand grep" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand grep" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand grep" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand grep" -s i -l ignore-case -d 'If this flag is set, matching will be performed case insensitive'
 complete -c marc21 -n "__fish_marc21_using_subcommand grep" -s v -l invert-match -d 'Inverts the specified regular expression, which means that only records that do not match the criterion are returned'
 complete -c marc21 -n "__fish_marc21_using_subcommand grep" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
@@ -344,16 +344,16 @@ complete -c marc21 -n "__fish_marc21_using_subcommand hash" -s A -l allow-list -
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand hash" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand hash" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -l tsv -d 'Write output tab-separated (TSV)'
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand hash" -s h -l help -d 'Print help (see more with \'--help\')'
 complete -c marc21 -n "__fish_marc21_using_subcommand invalid" -s o -l output -d 'Write output to FILENAME instead of stdout' -r -F
-complete -c marc21 -n "__fish_marc21_using_subcommand invalid" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand invalid" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand invalid" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand invalid" -s h -l help -d 'Print help'
-complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s t -l template -d 'A template for naming the individual partitions. The placeholder `{}` is replaced by the value of the path expression. If the template ends with the suffix `.gz`, the partitions are compressed in Gzip format' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s t -l template -d 'A template for naming the individual partitions. The placeholder `{}` is replaced by the value of the path expression. If the template ends with the suffix `.gz` or `.zst`, the partitions are compressed in Gzip or Zstandard format, respectively' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s o -l output -d 'Write output to <path>; by default all partitions are written to the current working directory' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -l query-normalization -d 'Transliterate all query/path expression into the specified Unicode normal form' -r -f -a "nfd\t''
 nfkd\t''
@@ -370,7 +370,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s A -l allow-l
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand partition" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand partition" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand partition" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -378,7 +378,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand print" -l translit -d 'Tra
 nfkd\t''
 nfc\t''
 nfkc\t''"
-complete -c marc21 -n "__fish_marc21_using_subcommand print" -l format -d 'Choose between the standard output format (`default`) and the Mnemonic MARC Text File Format (`mnemonic`). If no explicit selection is made, the `mnemonic` format is used for file extensions `.mrk` and `.mrk.gz`; otherwise, the output is in the standard format' -r -f -a "mnemonic\t''
+complete -c marc21 -n "__fish_marc21_using_subcommand print" -l format -d 'Choose between the standard output format (`default`) and the Mnemonic MARC Text File Format (`mnemonic`). If no explicit selection is made, the `mnemonic` format is used for file extensions `.mrk`, `.mrk.gz` and `.mrk.zst`; otherwise, the output is in the standard format' -r -f -a "mnemonic\t''
 default\t''"
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -s o -l output -d 'Write output to <path> instead of stdout' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -l query-normalization -d 'Transliterate all query/path expression into the specified Unicode normal form' -r -f -a "nfd\t''
@@ -396,7 +396,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand print" -s A -l allow-list 
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand print" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand print" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand print" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -417,7 +417,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand sample" -s A -l allow-list
 complete -c marc21 -n "__fish_marc21_using_subcommand sample" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand sample" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand sample" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand sample" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand sample" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand sample" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand sample" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand sample" -s h -l help -d 'Print help (see more with \'--help\')'
@@ -443,7 +443,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand select" -s A -l allow-list
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand select" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand select" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -l squash -d 'Whether to squash all values of a repeated subfield into a single value or not. The separator can be specified by the `--separator` option'
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -l merge -d 'If set, all values of a column are merged into a single value. The separator can be specified by the `--separator`'
 complete -c marc21 -n "__fish_marc21_using_subcommand select" -l tsv -d 'Write output tab-separated (TSV)'
@@ -471,7 +471,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s A -l allow-lis
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -l normalize -d 'Whether to normalize (canonicalize) the SKOS/RDF graph or not. This options requires the N-Quads output format'
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand skosify" -s p -l progress -d 'If set, show a progress bar'
@@ -493,7 +493,7 @@ complete -c marc21 -n "__fish_marc21_using_subcommand split" -s A -l allow-list 
 complete -c marc21 -n "__fish_marc21_using_subcommand split" -s D -l deny-list -d 'Ignores all records that are listed in one of the deny lists' -r -F
 complete -c marc21 -n "__fish_marc21_using_subcommand split" -l filter-list-source -d 'Specify a path expression to determine the values to be compared against Allow/Deny lists. By default the control number of a record (field 001) is used' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand split" -l filter-list-column -d 'Specify the column name from which the values for an Allow/Deny list are sourced in CSV format. By default, the column name `cn` is used' -r
-complete -c marc21 -n "__fish_marc21_using_subcommand split" -l compression -d 'Specify compression level' -r
+complete -c marc21 -n "__fish_marc21_using_subcommand split" -l compression -d 'Specify the compression level of Gzip (`*.gz`) and Zstandard (`*.zst`) output. Gzip supports the levels 0..=9, Zstandard the levels -131072..=22, where negative levels trade compression ratio for speed and level 0 selects its default level 3' -r
 complete -c marc21 -n "__fish_marc21_using_subcommand split" -s s -l skip-invalid -d 'Skip invalid records that can\'t be decoded'
 complete -c marc21 -n "__fish_marc21_using_subcommand split" -s p -l progress -d 'If set, show a progress bar'
 complete -c marc21 -n "__fish_marc21_using_subcommand split" -s h -l help -d 'Print help (see more with \'--help\')'

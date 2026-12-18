@@ -1,5 +1,4 @@
 use std::fs;
-use std::io::Write;
 use std::path::PathBuf;
 
 use clap::value_parser;
@@ -117,7 +116,7 @@ impl Split {
             }
         }
 
-        output.flush()?;
+        output.finish()?;
 
         Ok(())
     }

@@ -14,11 +14,12 @@ rust-version.workspace = true
 edition.workspace = true
 
 [features]
-default = ["performant"]
+default = ["performant", "zstd"]
 perf-inline = []
 performant = ["winnow/simd", "perf-inline"]
 serde = ["dep:serde"]
 unstable = []
+zstd = ["dep:zstd"]
 
 [dependencies]
 aho-corasick = { workspace = true }
@@ -32,6 +33,7 @@ serde = { workspace = true, optional = true }
 strsim = { workspace = true }
 smallvec = { workspace = true }
 winnow = { workspace = true }
+zstd = { workspace = true, features = ["legacy", "zstdmt"], optional = true }
 
 [dev-dependencies]
 serde_test = { workspace = true }

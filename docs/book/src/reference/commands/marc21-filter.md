@@ -29,10 +29,11 @@ specified by setting the environment variable `MARC21_QUERY_NORMALIZATION`.
 : Ignores all records that are *not* explicitly listed in one of the allow
   lists.
 
-  Allow lists in CSV format (*.csv, *.csv.gz) and plain text format
-  (*.txt, *.txt.gz) are supported. Unless otherwise specified
-  (`--filter-list-source`), the values from the allow lists are compared
-  against the control number from control field 001. When processing
+  Allow lists in CSV format (*.csv) and plain text format (*.txt) are
+  supported, optionally compressed with Gzip (*.gz) or Zstandard
+  (*.zst). Unless otherwise specified (`--filter-list-source`), the
+  values from the allow lists are compared against the control number
+  from control field 001. When processing
   CSV files, the column labeled `cn` is selected by default for reading
   the values. A different column name can be specified using the
   `--filter-list-column` option. Note that, if the allow list is empty, all
@@ -42,10 +43,11 @@ specified by setting the environment variable `MARC21_QUERY_NORMALIZATION`.
 `-D <filename>`, `--deny-list <filename>`
 : Ignores all records that are listed in one of the deny lists.
 
-  Deny lists in CSV format (*.csv, *.csv.gz) and plain text format
-  (*.txt, *.txt.gz) are supported. Unless otherwise specified
-  (`--filter-list-source`), the values from the allow lists are compared
-  against the control number from control field 001. When processing
+  Deny lists in CSV format (*.csv) and plain text format (*.txt) are
+  supported, optionally compressed with Gzip (*.gz) or Zstandard
+  (*.zst). Unless otherwise specified (`--filter-list-source`), the
+  values from the allow lists are compared against the control number
+  from control field 001. When processing
   CSV files, the column labeled `cn` is selected by default for reading
   the values. A different column name can be specified using the
   `--filter-list-column` option. Note that, if the deny list is empty, no

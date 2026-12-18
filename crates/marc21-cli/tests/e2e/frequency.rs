@@ -1,7 +1,5 @@
 use std::fs::File;
-use std::io::{Read, read_to_string};
-
-use flate2::read::GzDecoder;
+use std::io::read_to_string;
 
 use crate::prelude::*;
 
@@ -80,15 +78,16 @@ fn frequency_header() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn frequency_write_csv() -> TestResult {
+compression_tests!(frequency_write_csv);
+
+fn frequency_write_csv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.csv");
+    let output = temp_dir.child(compressed("out.csv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["freq", "-s", "065{ a | 2 == 'sswd' }"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -98,10 +97,7 @@ fn frequency_write_csv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     let expected = r#"12.2p,7
 13.4p,1
@@ -119,15 +115,16 @@ fn frequency_write_csv() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn frequency_write_csv_gz() -> TestResult {
+compression_tests!(frequency_write_tsv);
+
+fn frequency_write_tsv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.csv.gz");
+    let output = temp_dir.child(compressed("out.tsv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["freq", "-s", "065{ a | 2 == 'sswd' }"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("ada.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -137,84 +134,7 @@ fn frequency_write_csv_gz() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
-    let expected = r#"12.2p,7
-13.4p,1
-15.1p,1
-16.1p,1
-16.5p,1
-18p,1
-4.7p,1
-7.14p,1
-"#;
-
-    assert_eq!(actual, expected);
-    temp_dir.close()?;
-
-    Ok(())
-}
-
-#[test]
-fn frequency_write_tsv() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["freq", "-s", "065{ a | 2 == 'sswd' }"])
-        .arg(data_dir().join("ada.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
-    assert_eq!(actual, "28p\t1\n9.5p\t1\n");
-    temp_dir.close()?;
-
-    Ok(())
-}
-
-#[test]
-fn frequency_write_tsv_gz() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["freq", "-s", "065{ a | 2 == 'sswd' }"])
-        .arg(data_dir().join("ada.mrc"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     assert_eq!(actual, "28p\t1\n9.5p\t1\n");
     temp_dir.close()?;

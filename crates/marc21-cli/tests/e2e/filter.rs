@@ -1,7 +1,5 @@
-use std::fs::{self, File};
-use std::io::Read;
+use std::fs;
 
-use flate2::read::GzDecoder;
 use predicates::prelude::PredicateBooleanExt;
 
 use crate::prelude::*;
@@ -62,16 +60,17 @@ fn filter_stdin() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn filter_output() -> TestResult {
+compression_tests!(filter_output);
+
+fn filter_output(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.mrc");
+    let output = temp_dir.child(compressed("out.mrc", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
         .arg("100/1#.t == 'Minna von Barnhelm' && 075{ b == 'u' && 2 == 'gndgen' }")
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -83,36 +82,9 @@ fn filter_output() -> TestResult {
 
     assert_eq!(
         fs::read(data_dir().join("minna.mrc"))?,
-        fs::read(output.path())?
+        read_decompressed(output.path())?
     );
 
-    Ok(())
-}
-
-#[test]
-fn filter_gzip() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.mrc.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
-        .arg("400/1#.t =^ 'Minna von Barnhelm'")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = Vec::new();
-    gz.read_to_end(&mut actual)?;
-
-    assert_eq!(actual, fs::read(data_dir().join("minna.mrc"))?,);
     Ok(())
 }
 
@@ -385,8 +357,9 @@ fn filter_invert_match() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn filter_allow_list_txt() -> TestResult {
+compression_tests!(filter_allow_list_txt);
+
+fn filter_allow_list_txt(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
     let output = temp_dir.child("out.mrc");
 
@@ -394,37 +367,9 @@ fn filter_allow_list_txt() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-A", data_dir().join("ALLOW1.txt").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("2\n"))
-        .stderr(predicates::str::is_empty());
-
-    // Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-A",
-            data_dir().join("ALLOW1.txt.gz").to_str().unwrap(),
+            data_file("ALLOW1.txt", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -453,7 +398,10 @@ fn filter_allow_list_txt() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s", "--filter-list-source", "001"])
-        .args(["-A", data_dir().join("ALLOW1.txt").to_str().unwrap()])
+        .args([
+            "-A",
+            data_file("ALLOW1.txt", compression).to_str().unwrap(),
+        ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
         .args(["-o", output.to_str().unwrap()])
@@ -481,37 +429,9 @@ fn filter_allow_list_txt() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-A", data_dir().join("ALLOW0.txt").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("0\n"))
-        .stderr(predicates::str::is_empty());
-
-    // ALLOW0 / Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-A",
-            data_dir().join("ALLOW0.txt.gz").to_str().unwrap(),
+            data_file("ALLOW0.txt", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -540,8 +460,9 @@ fn filter_allow_list_txt() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn filter_deny_list_txt() -> TestResult {
+compression_tests!(filter_deny_list_txt);
+
+fn filter_deny_list_txt(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
     let output = temp_dir.child("out.mrc");
 
@@ -549,37 +470,9 @@ fn filter_deny_list_txt() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-D", data_dir().join("ALLOW1.txt").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("5\n"))
-        .stderr(predicates::str::is_empty());
-
-    // Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-D",
-            data_dir().join("ALLOW1.txt.gz").to_str().unwrap(),
+            data_file("ALLOW1.txt", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -608,7 +501,10 @@ fn filter_deny_list_txt() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s", "--filter-list-source", "001"])
-        .args(["-D", data_dir().join("ALLOW1.txt").to_str().unwrap()])
+        .args([
+            "-D",
+            data_file("ALLOW1.txt", compression).to_str().unwrap(),
+        ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
         .args(["-o", output.to_str().unwrap()])
@@ -636,37 +532,9 @@ fn filter_deny_list_txt() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-D", data_dir().join("ALLOW0.txt").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("7\n"))
-        .stderr(predicates::str::is_empty());
-
-    // ALLOW0 / Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-D",
-            data_dir().join("ALLOW0.txt.gz").to_str().unwrap(),
+            data_file("ALLOW0.txt", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -695,8 +563,9 @@ fn filter_deny_list_txt() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn filter_allow_list_csv() -> TestResult {
+compression_tests!(filter_allow_list_csv);
+
+fn filter_allow_list_csv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
     let output = temp_dir.child("out.mrc");
 
@@ -704,37 +573,9 @@ fn filter_allow_list_csv() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-A", data_dir().join("ALLOW1.csv").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("2\n"))
-        .stderr(predicates::str::is_empty());
-
-    // Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-A",
-            data_dir().join("ALLOW1.csv.gz").to_str().unwrap(),
+            data_file("ALLOW1.csv", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -763,7 +604,10 @@ fn filter_allow_list_csv() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s", "--filter-list-source", "001"])
-        .args(["-A", data_dir().join("ALLOW1.csv").to_str().unwrap()])
+        .args([
+            "-A",
+            data_file("ALLOW1.csv", compression).to_str().unwrap(),
+        ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
         .args(["-o", output.to_str().unwrap()])
@@ -837,37 +681,9 @@ fn filter_allow_list_csv() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-A", data_dir().join("ALLOW0.csv").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("0\n"))
-        .stderr(predicates::str::is_empty());
-
-    // ALLOW0 / Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-A",
-            data_dir().join("ALLOW0.csv.gz").to_str().unwrap(),
+            data_file("ALLOW0.csv", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -896,8 +712,9 @@ fn filter_allow_list_csv() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn filter_deny_list_csv() -> TestResult {
+compression_tests!(filter_deny_list_csv);
+
+fn filter_deny_list_csv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
     let output = temp_dir.child("out.mrc");
 
@@ -905,37 +722,9 @@ fn filter_deny_list_csv() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-D", data_dir().join("ALLOW1.csv").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("5\n"))
-        .stderr(predicates::str::is_empty());
-
-    // Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-D",
-            data_dir().join("ALLOW1.csv.gz").to_str().unwrap(),
+            data_file("ALLOW1.csv", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
@@ -964,7 +753,10 @@ fn filter_deny_list_csv() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s", "--filter-list-source", "001"])
-        .args(["-D", data_dir().join("ALLOW1.csv").to_str().unwrap()])
+        .args([
+            "-D",
+            data_file("ALLOW1.csv", compression).to_str().unwrap(),
+        ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))
         .args(["-o", output.to_str().unwrap()])
@@ -1038,37 +830,9 @@ fn filter_deny_list_csv() -> TestResult {
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["filter", "-s"])
-        .args(["-D", data_dir().join("ALLOW0.csv").to_str().unwrap()])
-        .arg("001?")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["count", "-s"])
-        .arg(output.to_str().unwrap())
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::ord::eq("7\n"))
-        .stderr(predicates::str::is_empty());
-
-    // ALLOW0 / Gzip
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["filter", "-s"])
         .args([
             "-D",
-            data_dir().join("ALLOW0.csv.gz").to_str().unwrap(),
+            data_file("ALLOW0.csv", compression).to_str().unwrap(),
         ])
         .arg("001?")
         .arg(data_dir().join("DUMP.mrc.gz"))

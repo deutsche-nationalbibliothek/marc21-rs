@@ -1,7 +1,4 @@
-use std::fs::{self, File};
-use std::io::Read;
-
-use flate2::read::GzDecoder;
+use std::fs;
 
 use crate::prelude::*;
 
@@ -24,15 +21,16 @@ fn grep_stdout() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn grep_write_output() -> TestResult {
+compression_tests!(grep_write_output);
+
+fn grep_write_output(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.mrc");
+    let output = temp_dir.child(compressed("out.mrc", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["grep", "-s", "^Epoche:\\s+Auf.*"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -44,36 +42,8 @@ fn grep_write_output() -> TestResult {
 
     assert_eq!(
         fs::read(data_dir().join("minna.mrc"))?,
-        fs::read(output.path())?
+        read_decompressed(output.path())?
     );
-
-    temp_dir.close().unwrap();
-    Ok(())
-}
-
-#[test]
-fn grep_write_output_gzip() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.mrc.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["grep", "-s", "^Epoche:\\s+Auf.*"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = Vec::new();
-    gz.read_to_end(&mut actual)?;
-
-    assert_eq!(actual, fs::read(data_dir().join("minna.mrc"))?,);
 
     temp_dir.close().unwrap();
     Ok(())

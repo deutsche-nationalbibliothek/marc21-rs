@@ -23,8 +23,9 @@ columns `ind1` and `ind2` contain the values of the indicators.
 
 `-o`, `--output <path>`
 : Write output to `<path>` instead of `stdout`. If the filename ends in
-`.tsv` or `.tsv.gz`, the output is automatically saved in TSV format.
-The output is gzip-compressed when the filename ends with `.gz`.
+`.tsv` (or `.tsv.gz`, `.tsv.zst`), the output is automatically saved in
+TSV format. The output is Gzip-compressed when the filename ends with
+`.gz` and Zstandard-compressed when it ends with `.zst`.
 
 ### FILTER OPTIONS
 

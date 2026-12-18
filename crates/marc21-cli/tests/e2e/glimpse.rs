@@ -1,8 +1,3 @@
-use std::fs::File;
-use std::io::{Read, read_to_string};
-
-use flate2::read::GzDecoder;
-
 use crate::prelude::*;
 
 const EXPECTED: &'static str = r#"$9 r:DE-101, r:DE-101, r:DE-101, r:DE-101, r:DE-101, r:DE-101, r:DE-101
@@ -30,15 +25,16 @@ fn glimpse_stdout() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn glimpse_output() -> TestResult {
+compression_tests!(glimpse_output);
+
+fn glimpse_output(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("glimpse.txt");
+    let output = temp_dir.child(compressed("glimpse.txt", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["glimpse", "-s", "040{ _ | e == 'rda' }"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -48,38 +44,8 @@ fn glimpse_output() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
-    assert_eq!(actual, EXPECTED);
-
-    temp_dir.close()?;
-    Ok(())
-}
-
-#[test]
-fn glimpse_gzip() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("glimpse.txt.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["glimpse", "-s", "040{ _ | e == 'rda' }"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
     assert_eq!(actual, EXPECTED);
 
     temp_dir.close()?;

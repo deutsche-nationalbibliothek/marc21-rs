@@ -26,15 +26,20 @@ fn partition_query_arity0() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn partition_by_065a() -> TestResult {
+compression_tests!(partition_by_065a);
+
+fn partition_by_065a(compression: Compression) -> TestResult {
     let outdir = TempDir::new()?;
     let mut cmd = marc21_cmd();
 
     let assert = cmd
         .args(["partition", "-s"])
+        .args([
+            "--template",
+            compressed("{}.mrc", compression).to_str().unwrap(),
+        ])
         .arg("065{ a | 2 == 'sswd' }")
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", outdir.to_str().unwrap()])
         .assert();
 
@@ -47,58 +52,34 @@ fn partition_by_065a() -> TestResult {
     assert_eq!(outdir.read_dir()?.count(), 8);
 
     let mut counts = HashMap::new();
-    counts.insert("12.2p.mrc", "7\n".to_string());
-    counts.insert("16.5p.mrc", "1\n".to_string());
-    counts.insert("15.1p.mrc", "1\n".to_string());
-    counts.insert("13.4p.mrc", "1\n".to_string());
-    counts.insert("7.14p.mrc", "1\n".to_string());
-    counts.insert("18p.mrc", "1\n".to_string());
-    counts.insert("4.7p.mrc", "1\n".to_string());
-    counts.insert("16.1p.mrc", "1\n".to_string());
-
-    for (query, count) in counts.iter() {
-        let mut cmd = marc21_cmd();
-        let assert = cmd.arg("count").arg(outdir.join(query)).assert();
-        assert
-            .success()
-            .code(0)
-            .stdout(predicates::ord::eq(count.as_str()))
-            .stderr(predicates::str::is_empty());
-    }
-
-    Ok(())
-}
-
-#[test]
-fn partition_by_065a_gzip() -> TestResult {
-    let outdir = TempDir::new()?;
-    let mut cmd = marc21_cmd();
-
-    let assert = cmd
-        .args(["partition", "-s"])
-        .args(["--template", "{}.mrc.gz"])
-        .arg("065{ a | 2 == 'sswd' }")
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", outdir.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    assert_eq!(outdir.read_dir()?.count(), 8);
-
-    let mut counts = HashMap::new();
-    counts.insert("12.2p.mrc.gz", "7\n".to_string());
-    counts.insert("16.5p.mrc.gz", "1\n".to_string());
-    counts.insert("15.1p.mrc.gz", "1\n".to_string());
-    counts.insert("13.4p.mrc.gz", "1\n".to_string());
-    counts.insert("7.14p.mrc.gz", "1\n".to_string());
-    counts.insert("18p.mrc.gz", "1\n".to_string());
-    counts.insert("4.7p.mrc.gz", "1\n".to_string());
-    counts.insert("16.1p.mrc.gz", "1\n".to_string());
+    counts.insert(
+        compressed("12.2p.mrc", compression),
+        "7\n".to_string(),
+    );
+    counts.insert(
+        compressed("16.5p.mrc", compression),
+        "1\n".to_string(),
+    );
+    counts.insert(
+        compressed("15.1p.mrc", compression),
+        "1\n".to_string(),
+    );
+    counts.insert(
+        compressed("13.4p.mrc", compression),
+        "1\n".to_string(),
+    );
+    counts.insert(
+        compressed("7.14p.mrc", compression),
+        "1\n".to_string(),
+    );
+    counts
+        .insert(compressed("18p.mrc", compression), "1\n".to_string());
+    counts
+        .insert(compressed("4.7p.mrc", compression), "1\n".to_string());
+    counts.insert(
+        compressed("16.1p.mrc", compression),
+        "1\n".to_string(),
+    );
 
     for (query, count) in counts.iter() {
         let mut cmd = marc21_cmd();

@@ -34,7 +34,7 @@ indexmap = { workspace = true, features = ["serde"] }
 indicatif = { workspace = true }
 isbn = { workspace = true }
 jiff = { workspace = true }
-marc21 = { workspace = true, features = ["serde"] }
+marc21 = { workspace = true, features = ["serde", "zstd"] }
 marc21-stdnum = { workspace = true }
 rand = { workspace = true }
 regex = { workspace = true }

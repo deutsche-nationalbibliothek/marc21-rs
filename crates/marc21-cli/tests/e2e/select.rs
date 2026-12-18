@@ -1,8 +1,3 @@
-use std::fs::File;
-use std::io::{Read, read_to_string};
-
-use flate2::read::GzDecoder;
-
 use crate::prelude::*;
 
 #[test]
@@ -74,15 +69,16 @@ fn select_cartesian_product2() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn select_write_csv() -> TestResult {
+compression_tests!(select_write_csv);
+
+fn select_write_csv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.csv");
+    let output = temp_dir.child(compressed("out.csv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["select", "-s", "001,075{ b | 2 == 'gndgen' }"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -92,10 +88,7 @@ fn select_write_csv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     let expected = r#"column_1,column_2
 118540238,p
@@ -113,52 +106,11 @@ fn select_write_csv() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn select_write_csv_gz() -> TestResult {
+compression_tests!(select_write_tsv);
+
+fn select_write_tsv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.csv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["select", "-s", "001,075{ b | 2 == 'gndgen' }"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
-    let expected = r#"column_1,column_2
-118540238,p
-118572121,p
-118607626,p
-118632477,p
-040992020,u
-040992918,u
-040993396,u
-"#;
-
-    assert_eq!(actual, expected);
-    temp_dir.close()?;
-
-    Ok(())
-}
-
-#[test]
-fn select_write_tsv() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv");
+    let output = temp_dir.child(compressed("out.tsv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
@@ -173,42 +125,7 @@ fn select_write_tsv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let mut actual = read_to_string(File::open(output.path())?)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
-    assert_eq!(actual, "column_1\tcolumn_2\n119232022\tp\n");
-
-    temp_dir.close()?;
-    Ok(())
-}
-
-#[test]
-fn select_write_tsv_gz() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["select", "-s", "001,075{ b | 2 == 'gndgen' }"])
-        .arg(data_dir().join("ada.mrc"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = String::new();
-    gz.read_to_string(&mut actual)?;
-
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
+    let actual = read_decompressed_to_string(output.path())?;
 
     assert_eq!(actual, "column_1\tcolumn_2\n119232022\tp\n");
 

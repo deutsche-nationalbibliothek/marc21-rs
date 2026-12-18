@@ -88,8 +88,7 @@ impl From<&Option<PathBuf>> for Format {
         match output {
             None => Self::Default,
             Some(path) => {
-                let path = path.to_string_lossy();
-                if path.ends_with(".mrk") || path.ends_with(".mrk.gz") {
+                if has_extension(path, "mrk") {
                     Self::Mnemonic
                 } else {
                     Self::Default
@@ -110,8 +109,8 @@ pub(crate) struct Print {
     /// Choose between the standard output format (`default`) and the
     /// Mnemonic MARC Text File Format (`mnemonic`). If no explicit
     /// selection is made, the `mnemonic` format is used for file
-    /// extensions `.mrk` and `.mrk.gz`; otherwise, the output is in
-    /// the standard format.
+    /// extensions `.mrk`, `.mrk.gz` and `.mrk.zst`; otherwise, the
+    /// output is in the standard format.
     #[arg(long, value_name = "format")]
     format: Option<Format>,
 

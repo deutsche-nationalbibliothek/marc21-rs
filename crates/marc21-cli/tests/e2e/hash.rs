@@ -1,7 +1,4 @@
-use std::fs::{self, File, read, read_to_string};
-use std::io::Read;
-
-use flate2::read::GzDecoder;
+use std::fs::{self, read_to_string};
 
 use crate::prelude::*;
 
@@ -81,15 +78,19 @@ fn hash_output_csv() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn hash_output_tsv() -> TestResult {
+compression_tests!(hash_output_tsv);
+
+fn hash_output_tsv(compression: Compression) -> TestResult {
     let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.txt");
+    let expected = read_to_string(data_dir().join("hashes.tsv"))?;
+
+    // explicit `--tsv` flag
+    let output = temp_dir.child(compressed("out.txt", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["hash", "-s", "--tsv"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -99,20 +100,16 @@ fn hash_output_tsv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let expected = read_to_string(data_dir().join("hashes.tsv"))?;
-    let mut actual = read_to_string(output)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
+    let actual = read_decompressed_to_string(output.path())?;
     assert_eq!(expected, actual);
 
-    let output = temp_dir.child("out.tsv");
+    // derived from the file extension
+    let output = temp_dir.child(compressed("out.tsv", compression));
 
     let mut cmd = marc21_cmd();
     let assert = cmd
         .args(["hash", "-s"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
+        .arg(data_file("DUMP.mrc", compression))
         .args(["-o", output.to_str().unwrap()])
         .assert();
 
@@ -122,65 +119,9 @@ fn hash_output_tsv() -> TestResult {
         .stdout(predicates::str::is_empty())
         .stderr(predicates::str::is_empty());
 
-    let expected = read_to_string(data_dir().join("hashes.tsv"))?;
-    let mut actual = read_to_string(output)?;
-    if cfg!(windows) {
-        actual = actual.replace('\r', "");
-    }
-
+    let actual = read_decompressed_to_string(output.path())?;
     assert_eq!(expected, actual);
 
-    let output = temp_dir.child("out.tsv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["hash", "-s"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let expected = read(data_dir().join("hashes.tsv"))?;
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = Vec::new();
-    gz.read_to_end(&mut actual)?;
-
-    assert_eq!(expected, actual);
-    temp_dir.close()?;
-    Ok(())
-}
-
-#[test]
-fn hash_output_tsv_gz() -> TestResult {
-    let temp_dir = TempDir::new()?;
-    let output = temp_dir.child("out.tsv.gz");
-
-    let mut cmd = marc21_cmd();
-    let assert = cmd
-        .args(["hash", "-s"])
-        .arg(data_dir().join("DUMP.mrc.gz"))
-        .args(["-o", output.to_str().unwrap()])
-        .assert();
-
-    assert
-        .success()
-        .code(0)
-        .stdout(predicates::str::is_empty())
-        .stderr(predicates::str::is_empty());
-
-    let expected = read(data_dir().join("hashes.tsv"))?;
-
-    let mut gz = GzDecoder::new(File::open(output.path())?);
-    let mut actual = Vec::new();
-    gz.read_to_end(&mut actual)?;
-
-    assert_eq!(expected, actual);
     temp_dir.close()?;
     Ok(())
 }

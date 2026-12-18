@@ -1,10 +1,9 @@
 use std::fs::{File, OpenOptions};
-use std::io::{self, BufWriter, Cursor, Write, stdout};
-use std::path::PathBuf;
+use std::io::{self, BufWriter, Cursor, StdoutLock, Write, stdout};
+use std::path::{Path, PathBuf};
 
-use flate2::Compression;
-use flate2::write::GzEncoder;
 use marc21::ByteRecord;
+use marc21::io::{Compression, Encoder};
 use sha2::{Digest, Sha256};
 
 use crate::error::CliError;
@@ -25,15 +24,32 @@ pub(crate) fn sha256(record: &ByteRecord) -> io::Result<Vec<u8>> {
     Ok(hasher.finalize().to_vec())
 }
 
+/// Returns `true` if the file name of `path` has the extension `ext`,
+/// ignoring a trailing compression extension like `.gz` or `.zst`.
+///
+/// For example, `out.tsv`, `out.tsv.gz` and `out.tsv.zst` all have the
+/// extension `tsv`.
+pub(crate) fn has_extension<P: AsRef<Path>>(
+    path: P,
+    ext: &str,
+) -> bool {
+    let mut path = path.as_ref();
+    if Compression::from_path(path) != Compression::None {
+        path = Path::new(path.file_stem().unwrap_or_default());
+    }
+
+    path.extension().is_some_and(|e| e == ext)
+}
+
 #[derive(Default)]
 pub(crate) struct WriterBuilder {
-    compression: Compression,
+    level: Option<i32>,
     append: bool,
 }
 
 impl WriterBuilder {
-    pub fn with_compression(mut self, level: u32) -> Self {
-        self.compression = Compression::new(level);
+    pub fn with_compression(mut self, level: i32) -> Self {
+        self.level = Some(level);
         self
     }
 
@@ -42,52 +58,49 @@ impl WriterBuilder {
         self
     }
 
+    /// Creates a writer to `path`, or to `stdout` if there is no path.
+    /// The output is compressed according to the file extension of the
+    /// path (see [`Compression::from_path`]). When appending to a
+    /// compressed file, a new Gzip member or Zstandard frame is
+    /// started.
     pub fn try_from_path_or_stdout(
         self,
         path: Option<PathBuf>,
     ) -> Result<Writer, CliError> {
         let Some(path) = path else {
-            return Ok(Writer::Stdout(BufWriter::new(Box::new(
-                stdout().lock(),
-            ))));
+            return Ok(Writer::Stdout(BufWriter::new(stdout().lock())));
         };
 
-        if path.extension().unwrap_or_default() != "gz" {
-            let file = OpenOptions::new()
-                .write(true)
-                .create(true)
-                .truncate(!self.append)
-                .append(self.append)
-                .open(path)?;
+        let compression = Compression::from_path(&path);
+        let file = OpenOptions::new()
+            .write(true)
+            .create(true)
+            .truncate(!self.append)
+            .append(self.append)
+            .open(path)?;
 
-            Ok(Writer::File(BufWriter::new(Box::new(file))))
-        } else {
-            if self.append {
-                return Err(CliError::AdHoc(
-                    "Appending to Gzip compressed output is not supported.".into(),
-                ));
-            }
-
-            Ok(Writer::Gzip(GzEncoder::new(
-                Box::new(File::create(path)?),
-                self.compression,
-            )))
-        }
+        let encoder = Encoder::new(file, compression, self.level)?;
+        Ok(Writer::File(BufWriter::new(encoder)))
     }
 }
 
 pub(crate) enum Writer {
-    File(BufWriter<Box<dyn Write>>),
-    Stdout(BufWriter<Box<dyn Write>>),
-    Gzip(GzEncoder<Box<dyn Write>>),
+    Stdout(BufWriter<StdoutLock<'static>>),
+    File(BufWriter<Encoder<File>>),
 }
 
 impl Writer {
+    /// Flushes all buffered data and, for compressed output, writes the
+    /// end of the compressed stream.
     pub fn finish(self) -> io::Result<()> {
         match self {
-            Self::Gzip(wtr) => wtr.finish()?.flush(),
             Self::Stdout(mut wtr) => wtr.flush(),
-            Self::File(mut wtr) => wtr.flush(),
+            Self::File(wtr) => {
+                wtr.into_inner()
+                    .map_err(|e| e.into_error())?
+                    .finish()?;
+                Ok(())
+            }
         }
     }
 }
@@ -95,17 +108,15 @@ impl Writer {
 impl Write for Writer {
     fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
         match self {
-            Self::File(wtr) => wtr.write(buf),
             Self::Stdout(wtr) => wtr.write(buf),
-            Self::Gzip(wtr) => wtr.write(buf),
+            Self::File(wtr) => wtr.write(buf),
         }
     }
 
     fn flush(&mut self) -> io::Result<()> {
         match self {
-            Self::File(wtr) => wtr.flush(),
             Self::Stdout(wtr) => wtr.flush(),
-            Self::Gzip(wtr) => wtr.flush(),
+            Self::File(wtr) => wtr.flush(),
         }
     }
 }

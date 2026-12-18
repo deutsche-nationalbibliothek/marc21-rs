@@ -19,8 +19,8 @@ This command print records in human readable format.
   : Choose between the standard output format (`default`) and the
     Mnemonic MARC Text File Format (`mnemonic`). If no explicit
     selection is made, the `mnemonic` format is used for file extensions
-    `.mrk` and `.mrk.gz`; otherwise, the output is in the standard
-    format. Possible values: `default`, `mnemonic`.
+    `.mrk`, `.mrk.gz` and `.mrk.zst`; otherwise, the output is in the
+    standard format. Possible values: `default`, `mnemonic`.
 
 `--translit <form>`
   : Transliterate the output into the specified Unicode normal form.

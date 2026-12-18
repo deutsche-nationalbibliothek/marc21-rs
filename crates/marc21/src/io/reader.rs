@@ -3,8 +3,7 @@ use std::fs::File;
 use std::io::{self, BufRead, BufReader, Read, stdin};
 use std::path::Path;
 
-use flate2::read::GzDecoder;
-
+use super::{Compression, Decoder};
 use crate::ByteRecord;
 use crate::error::ParseRecordError;
 
@@ -33,6 +32,10 @@ pub struct MarcReadOptions();
 impl MarcReadOptions {
     /// Create a new reader from a path.
     ///
+    /// Files with the extension `.gz` (Gzip) or `.zst` (Zstandard) are
+    /// decompressed transparently. If the path is `-`, the records are
+    /// read from standard input.
+    ///
     /// # Example
     ///
     /// ```rust
@@ -51,10 +54,10 @@ impl MarcReadOptions {
 
         let reader: Box<dyn Read> = match path.to_str() {
             Some("-") | None => Box::new(stdin().lock()),
-            Some(path_str) if path_str.ends_with(".gz") => {
-                Box::new(GzDecoder::new(File::open(path)?))
-            }
-            Some(_) => Box::new(File::open(path)?),
+            Some(_) => Box::new(Decoder::new(
+                File::open(path)?,
+                Compression::from_path(path),
+            )?),
         };
 
         Ok(MarcReader::new(reader, self))

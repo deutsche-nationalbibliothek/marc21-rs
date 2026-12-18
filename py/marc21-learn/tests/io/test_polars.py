@@ -35,7 +35,7 @@ def test_scan_marc21_sources(data_dir: Path) -> None:
 
     sources = str(data_dir.joinpath("ada.mrc*"))
     df = scan_marc21(sources, "001", glob=True).collect()
-    assert df.height == 2
+    assert df.height == 3
 
     with pytest.raises(FileNotFoundError, match=r"Empty glob pattern"):
         scan_marc21(str(data_dir.joinpath("X*.mrc")), "001", glob=True)
@@ -54,7 +54,7 @@ def test_scan_marc21_sources(data_dir: Path) -> None:
 
     sources = data_dir.glob("ada.mrc*")
     df = scan_marc21(sources, "001").collect()
-    assert df.height == 2
+    assert df.height == 3
 
     df = scan_marc21(data_dir.glob("X*.mrc"), "001").collect()
     assert df.is_empty()
