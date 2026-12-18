@@ -289,7 +289,8 @@ a regular expression, use the `!~` operator.
 >
 > Also keep in mind that, depending on the context and the type of
 > quotes used (single or double), special characters in the regular
-> expression may need to be quoted.
+> expression may need to be quoted (e.g. a backslash must be quoted as
+> in `\\d`).
 
 
 ```console
