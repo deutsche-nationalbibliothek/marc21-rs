@@ -62,6 +62,7 @@ impl SubfieldMatcher {
     /// let _matcher = SubfieldMatcher::new("0 == 'abc'")?;
     /// let _matcher = SubfieldMatcher::new("0 != 'abc'")?;
     /// let _matcher = SubfieldMatcher::new("[012] == 'abc'")?;
+    /// let _matcher = SubfieldMatcher::new("[^012] == 'abc'")?;
     /// let _matcher = SubfieldMatcher::new("ANY 0 == 'abc'")?;
     /// let _matcher = SubfieldMatcher::new("ALL 0 == 'abc'")?;
     /// let _matcher = SubfieldMatcher::new("(0 == 'abc')")?;
