@@ -83,6 +83,19 @@ contains either the subfield ``p`` or ``q``:
 	>>> df = read_marc21(filename, "001", where="079.[pq]?")
 	>>> assert df.height == 1
 
+A *code class* can also be specified in negated form by starting the code class
+with ``^`` followed by the codes that should not be included:
+
+	>>> from marc21_learn.io import read_marc21
+	>>>
+	>>> filename = "../tests/data/ada.mrc"
+	>>>
+	>>> df = read_marc21(filename, "001", where="079{ [^aq]? }")
+	>>> assert df.height == 1
+	>>>
+	>>> df = read_marc21(filename, "001", where="079.[^aqu]?")
+	>>> assert df.height == 0
+
 
 .. _ref-subfield-count-matcher:
 

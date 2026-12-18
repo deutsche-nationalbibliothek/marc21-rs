@@ -1,7 +1,7 @@
-use std::collections::HashMap;
 use std::fs::read_to_string;
 use std::path::{Path, PathBuf};
 
+use indexmap::IndexMap;
 use marc21::matcher::RecordMatcher;
 use serde::Deserialize;
 use unicode_normalization::UnicodeNormalization;
@@ -15,11 +15,12 @@ use crate::unicode::NormalizationForm::{self, Nfc, Nfd, Nfkc, Nfkd};
 
 #[derive(Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
+#[serde(deny_unknown_fields)]
 pub(crate) struct RuleSet {
     pub(crate) scope: Option<RecordMatcher>,
 
     #[serde(rename = "rule", default)]
-    pub(crate) rules: HashMap<String, Rule>,
+    pub(crate) rules: IndexMap<String, Rule>,
 
     #[serde(skip)]
     path: PathBuf,
@@ -60,6 +61,7 @@ impl RuleSet {
     pub(crate) fn validate(
         &self,
         record: &ByteRecord,
+        position: usize,
         writer: &mut Writer,
     ) -> Result<(), CliError> {
         if let Some(ref matcher) = self.scope
@@ -69,7 +71,7 @@ impl RuleSet {
         }
 
         for rule in self.rules.values() {
-            rule.validate(record, writer)?;
+            rule.validate(record, position, writer)?;
         }
 
         Ok(())
@@ -102,6 +104,7 @@ impl Rule {
     pub(crate) fn validate(
         &self,
         record: &ByteRecord,
+        position: usize,
         writer: &mut Writer,
     ) -> Result<(), CliError> {
         let result = match self.validator {
@@ -134,11 +137,10 @@ impl Rule {
                 message,
                 level: self.level.clone(),
                 rule: self.id.clone(),
-                cn: record
+                control_number: record
                     .control_number()
-                    .expect("missing control number")
-                    .to_str_unchecked()
-                    .to_string(),
+                    .map(|value| value.to_str_unchecked().to_string()),
+                position: position.to_string(),
             })?
         }
 

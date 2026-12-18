@@ -11,16 +11,16 @@ use crate::error::ParseRecordError;
 /// The leader contains essential metadata about the record.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Leader {
-    length: u32,
-    status: u8,
-    r#type: u8,
-    idef1: u8,
-    idef2: u8,
-    encoding: u8,
-    base_addr: u32,
-    idef3: u8,
-    idef4: u8,
-    idef5: u8,
+    length: u32,    // 00-04
+    status: u8,     // 05
+    r#type: u8,     // 06
+    idef1: u8,      // 07
+    idef2: u8,      // 08
+    encoding: u8,   // 09
+    base_addr: u32, // 12-16
+    idef3: u8,      // 17
+    idef4: u8,      // 18
+    idef5: u8,      // 19
 }
 
 impl Leader {

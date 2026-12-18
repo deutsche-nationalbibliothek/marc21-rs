@@ -15,8 +15,9 @@ following fields can be checked:
 - `base_addr` --- Base address of data (position 12-16)
 - `encoding` --- Character coding scheme (position 09)
 - `length` --- Record length (position 00-04)
-- `status ` --- Record status (position 05)
+- `status` --- Record status (position 05)
 - `type` --- Type of record (position 06)
+- `level` --- Encoding level (position 07)
 
 A leader matcher expression always consists of the prefix `ldr.`
 followed by the field to which the matcher refers. This is followed
@@ -27,6 +28,11 @@ match the data type of the corresponding leader field; i.e., the base
 address and record length can only be compared with a 32-bit unsigned
 integer value, and the remaining fields can only be compared with a
 single character enclosed in either single or double quotes.
+
+> [!NOTE]
+> Currently, the Leader-Matcher only supports basic comparison operators.
+> Support for regular expressions and the `in` / `not in` matchers will be
+> added later.
 
 ### Examples
 
@@ -68,6 +74,13 @@ matcher] operates on control fields, the [data field matcher] on data
 fields, the [exists matcher] checks whether a field exists, and the
 [count matcher] checks whether a specific number of fields are present.
 
+> [NOTE]
+> For both control-field matchers and data-field matchers, an expression
+> that refers to a nonexistent field always evaluates to `false`. For the
+> expression `009[0:1] != "x"` to be true, a record must have at least
+> one field `009` whose first character is not "x". If there is no field
+> `009`, the first character cannot be different from "x" and therefore the
+> expression will always evaluate to `false`.
 
 ### Control Field Matcher
 
@@ -99,13 +112,13 @@ specified operator.
 
 In the following example, all authority records are filtered where the
 date of last transaction (field [005], first 8 characters) is earlier
-than January 1, 2025:
+than January 1, 2026:
 
 ```console
-$ marc21 count tests/data/ada.mrc --where '001[0:8] < "20260101"'
+$ marc21 count tests/data/ada.mrc --where '005[0:8] < "20260101"'
 1
 
-$ marc21 count tests/data/ada.mrc --where '001[:8] < "20260101"'
+$ marc21 count tests/data/ada.mrc --where '005[:8] < "20260101"'
 1
 
 ```

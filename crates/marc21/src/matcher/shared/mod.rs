@@ -14,6 +14,11 @@ mod operator;
 mod quantifier;
 mod value;
 
+// A subfield code is either a ASCII lowercase ('a'-'z') or a numeric
+// character ('0'-'9').
+pub(crate) const SUBFIELD_CODES: &[u8; 36] =
+    b"abcdefghijklmnopqrstuvwxyz0123456789";
+
 pub(crate) fn ws0<I, O, E: ParserError<I>, F>(
     mut inner: F,
 ) -> impl Parser<I, O, E>
@@ -78,11 +83,6 @@ fn parse_code_class_range(i: &mut &[u8]) -> ModalResult<Vec<u8>> {
             b'-',
             one_of(|b: u8| b.is_ascii_lowercase()),
         ),
-        separated_pair(
-            one_of(|b: u8| b.is_ascii_uppercase()),
-            b'-',
-            one_of(|b: u8| b.is_ascii_uppercase()),
-        ),
     ))
     .verify(|(min, max)| min < max)
     .map(|(min, max)| (min..=max).collect())
@@ -92,20 +92,33 @@ fn parse_code_class_range(i: &mut &[u8]) -> ModalResult<Vec<u8>> {
 fn parse_code_class(i: &mut &[u8]) -> ModalResult<Vec<u8>> {
     delimited(
         '[',
-        repeat(
-            1..,
-            alt((
-                parse_code_class_range,
-                one_of(AsChar::is_alphanum).map(|code: u8| vec![code]),
-            )),
+        (
+            opt(b'^').map(|value| value.is_some()),
+            repeat(
+                1..,
+                alt((
+                    parse_code_class_range,
+                    one_of(AsChar::is_alphanum)
+                        .map(|code: u8| vec![code]),
+                )),
+            ),
         ),
         ']',
     )
-    .map(|codes: Vec<_>| {
+    .map(|(negated, codes): (bool, Vec<_>)| {
         let mut codes: Vec<u8> = codes.into_iter().flatten().collect();
         codes.sort_unstable();
         codes.dedup();
-        codes
+
+        if negated {
+            SUBFIELD_CODES
+                .iter()
+                .filter(|code| !codes.contains(code))
+                .copied()
+                .collect()
+        } else {
+            codes
+        }
     })
     .parse_next(i)
 }
@@ -114,12 +127,7 @@ pub(crate) fn parse_codes(i: &mut &[u8]) -> ModalResult<Vec<u8>> {
     alt((
         one_of(AsChar::is_alphanum).map(|code| vec![code]),
         parse_code_class,
-        b'*'.value(
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<u8>>(),
-        ),
+        b'*'.value(SUBFIELD_CODES.into()),
     ))
     .parse_next(i)
 }
@@ -161,25 +169,67 @@ mod tests {
         parse_success!("a", vec![b'a']);
         parse_success!("[ab]", vec![b'a', b'b']);
         parse_success!("[aba]", vec![b'a', b'b']);
-        parse_success!(
-            "*",
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<_>>()
-        );
+        parse_success!("*", SUBFIELD_CODES);
 
         parse_success!("[a-c]", vec![b'a', b'b', b'c']);
-        parse_success!("[A-C]", vec![b'A', b'B', b'C']);
         parse_success!("[3-5]", vec![b'3', b'4', b'5']);
         parse_success!("[0a-c]", vec![b'0', b'a', b'b', b'c']);
         parse_success!(
-            "[a-cA-C4-8]",
-            (b'4'..=b'8')
-                .chain(b'A'..=b'C')
-                .chain(b'a'..=b'c')
-                .collect::<Vec<_>>()
+            "[a-c4-8]",
+            (b'4'..=b'8').chain(b'a'..=b'c').collect::<Vec<_>>()
         );
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_code_class() -> TestResult {
+        macro_rules! parse_success {
+            ($i:expr, $codes:expr) => {
+                assert_eq!(
+                    parse_code_class.parse($i.as_bytes()).unwrap(),
+                    $codes
+                );
+            };
+        }
+
+        parse_success!("[abc]", vec![b'a', b'b', b'c']);
+        parse_success!("[abca-c]", vec![b'a', b'b', b'c']);
+        parse_success!("[a-c]", vec![b'a', b'b', b'c']);
+        parse_success!("[a-cd]", vec![b'a', b'b', b'c', b'd']);
+        parse_success!("[^a-z]", b"0123456789");
+        parse_success!("[^a-zabc]", b"0123456789");
+        parse_success!("[^a-z4-7]", b"012389");
+        parse_success!("[^a-z0-9]", b"");
+
+        assert!(parse_code_class.parse(b"[a-a]").is_err());
+        assert!(parse_code_class.parse(b"[^]").is_err());
+        assert!(parse_code_class.parse(b"[]").is_err());
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_code_class_range() -> TestResult {
+        macro_rules! parse_success {
+            ($i:expr, $codes:expr) => {
+                assert_eq!(
+                    parse_code_class_range
+                        .parse($i.as_bytes())
+                        .unwrap(),
+                    $codes
+                );
+            };
+        }
+
+        parse_success!("a-z", b"abcdefghijklmnopqrstuvwxyz");
+        parse_success!("0-9", b"0123456789");
+        parse_success!("a-f", b"abcdef");
+        parse_success!("0-3", b"0123");
+
+        assert!(parse_code_class_range.parse(b"d-d").is_err());
+        assert!(parse_code_class_range.parse(b"A-C").is_err());
+        assert!(parse_code_class_range.parse(b"d-a").is_err());
 
         Ok(())
     }

@@ -586,3 +586,53 @@ def test_operator_precedence(data_dir: Path) -> None:
     predicate = "079{ (a == 'g' || q == 's') && q == 'x' }"
     df = read_marc21(path, "001 AS `cn`", where=predicate)
     assert df.is_empty()
+
+
+def test_code_classes(data_dir: Path) -> None:
+    """Ensures that codes classes [...] works correctly."""
+    path = data_dir.joinpath("ada.mrc")
+
+    # 079 $a g $q f $q s $q z $u w $u k $u v
+
+    predicate = "079.[a-z0-9]?"
+    lhs = read_marc21(path, "001 AS `cn`", where=predicate)
+    rhs = pl.DataFrame({"cn": ["119232022"]})
+    assert_frame_equal(lhs, rhs)
+
+    predicate = "079.[aqu]?"
+    lhs = read_marc21(path, "001 AS `cn`", where=predicate)
+    rhs = pl.DataFrame({"cn": ["119232022"]})
+    assert_frame_equal(lhs, rhs)
+
+    predicate = "079.[aq]?"
+    lhs = read_marc21(path, "001 AS `cn`", where=predicate)
+    rhs = pl.DataFrame({"cn": ["119232022"]})
+    assert_frame_equal(lhs, rhs)
+
+    predicate = "079.[a]?"
+    lhs = read_marc21(path, "001 AS `cn`", where=predicate)
+    rhs = pl.DataFrame({"cn": ["119232022"]})
+    assert_frame_equal(lhs, rhs)
+
+    predicate = "079.[xyz]?"
+    df = read_marc21(path, "001 AS `cn`", where=predicate)
+    assert df.is_empty()
+
+    # negated class
+    predicate = "079.[^a]?"
+    lhs = read_marc21(path, "001 AS `cn`", where=predicate)
+    rhs = pl.DataFrame({"cn": ["119232022"]})
+    assert_frame_equal(lhs, rhs)
+
+    predicate = "079.[^aq]?"
+    lhs = read_marc21(path, "001 AS `cn`", where=predicate)
+    rhs = pl.DataFrame({"cn": ["119232022"]})
+    assert_frame_equal(lhs, rhs)
+
+    predicate = "079.[^aqu]?"
+    df = read_marc21(path, "001 AS `cn`", where=predicate)
+    assert df.is_empty()
+
+    predicate = "079.[^a-z0-9]?"
+    df = read_marc21(path, "001 AS `cn`", where=predicate)
+    assert df.is_empty()

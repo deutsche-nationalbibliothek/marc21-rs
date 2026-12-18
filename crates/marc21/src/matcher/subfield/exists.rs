@@ -168,13 +168,7 @@ mod tests {
         parse_success!("a?", vec![b'a']);
         parse_success!("[ab]?", vec![b'a', b'b']);
         parse_success!("[a-c]?", vec![b'a', b'b', b'c']);
-        parse_success!(
-            "*?",
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<u8>>()
-        );
+        parse_success!("*?", SUBFIELD_CODES.to_vec());
 
         macro_rules! parse_failure {
             ($i:expr) => {
@@ -209,27 +203,12 @@ mod tests {
         parse_success!("a?", false, vec![b'a']);
         parse_success!("[ab]?", false, vec![b'a', b'b']);
         parse_success!("[a-c]?", false, vec![b'a', b'b', b'c']);
-        parse_success!(
-            "*?",
-            false,
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<u8>>()
-        );
+        parse_success!("*?", false, SUBFIELD_CODES.to_vec());
 
         parse_success!("!a?", true, vec![b'a']);
         parse_success!("![ab]?", true, vec![b'a', b'b']);
         parse_success!("![a-c]?", true, vec![b'a', b'b', b'c']);
-
-        parse_success!(
-            "!*?",
-            true,
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<u8>>()
-        );
+        parse_success!("!*?", true, SUBFIELD_CODES.to_vec());
 
         macro_rules! parse_failure {
             ($i:expr) => {

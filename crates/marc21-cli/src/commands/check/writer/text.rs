@@ -22,7 +22,14 @@ impl TextWriter {
         &mut self,
         record: Record,
     ) -> Result<(), CliError> {
-        writeln!(self.wtr, "{}", record.cn)?;
+        // The purpose of this text format is to output a list of
+        // control numbers. At this point, records that do not have a
+        // control number are (for now) ignored. This behavior will be
+        // reviewed again in 2027.
+        if let Some(cn) = record.control_number {
+            writeln!(self.wtr, "{}", cn)?;
+        }
+
         Ok(())
     }
 
