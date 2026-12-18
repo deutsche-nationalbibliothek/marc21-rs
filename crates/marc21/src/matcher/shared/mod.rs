@@ -83,11 +83,6 @@ fn parse_code_class_range(i: &mut &[u8]) -> ModalResult<Vec<u8>> {
             b'-',
             one_of(|b: u8| b.is_ascii_lowercase()),
         ),
-        separated_pair(
-            one_of(|b: u8| b.is_ascii_uppercase()),
-            b'-',
-            one_of(|b: u8| b.is_ascii_uppercase()),
-        ),
     ))
     .verify(|(min, max)| min < max)
     .map(|(min, max)| (min..=max).collect())
@@ -188,15 +183,11 @@ mod tests {
         );
 
         parse_success!("[a-c]", vec![b'a', b'b', b'c']);
-        parse_success!("[A-C]", vec![b'A', b'B', b'C']);
         parse_success!("[3-5]", vec![b'3', b'4', b'5']);
         parse_success!("[0a-c]", vec![b'0', b'a', b'b', b'c']);
         parse_success!(
-            "[a-cA-C4-8]",
-            (b'4'..=b'8')
-                .chain(b'A'..=b'C')
-                .chain(b'a'..=b'c')
-                .collect::<Vec<_>>()
+            "[a-c4-8]",
+            (b'4'..=b'8').chain(b'a'..=b'c').collect::<Vec<_>>()
         );
 
         Ok(())
@@ -225,6 +216,31 @@ mod tests {
         assert!(parse_code_class.parse(b"[a-a]").is_err());
         assert!(parse_code_class.parse(b"[^]").is_err());
         assert!(parse_code_class.parse(b"[]").is_err());
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_parse_code_class_range() -> TestResult {
+        macro_rules! parse_success {
+            ($i:expr, $codes:expr) => {
+                assert_eq!(
+                    parse_code_class_range
+                        .parse($i.as_bytes())
+                        .unwrap(),
+                    $codes
+                );
+            };
+        }
+
+        parse_success!("a-z", b"abcdefghijklmnopqrstuvwxyz");
+        parse_success!("0-9", b"0123456789");
+        parse_success!("a-f", b"abcdef");
+        parse_success!("0-3", b"0123");
+
+        assert!(parse_code_class_range.parse(b"d-d").is_err());
+        assert!(parse_code_class_range.parse(b"A-C").is_err());
+        assert!(parse_code_class_range.parse(b"d-a").is_err());
 
         Ok(())
     }
