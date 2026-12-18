@@ -127,12 +127,7 @@ pub(crate) fn parse_codes(i: &mut &[u8]) -> ModalResult<Vec<u8>> {
     alt((
         one_of(AsChar::is_alphanum).map(|code| vec![code]),
         parse_code_class,
-        b'*'.value(
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<u8>>(),
-        ),
+        b'*'.value(SUBFIELD_CODES.into()),
     ))
     .parse_next(i)
 }
@@ -174,13 +169,7 @@ mod tests {
         parse_success!("a", vec![b'a']);
         parse_success!("[ab]", vec![b'a', b'b']);
         parse_success!("[aba]", vec![b'a', b'b']);
-        parse_success!(
-            "*",
-            (b'0'..=b'9')
-                .chain(b'a'..=b'z')
-                .chain(b'A'..=b'Z')
-                .collect::<Vec<_>>()
-        );
+        parse_success!("*", SUBFIELD_CODES);
 
         parse_success!("[a-c]", vec![b'a', b'b', b'c']);
         parse_success!("[3-5]", vec![b'3', b'4', b'5']);
